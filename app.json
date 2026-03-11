@@ -1,4 +1,9 @@
 {
   "name": "SmartKhedut",
-  "displayName": "SmartKhedut"
+  "displayName": "SmartKhedut",
+
+  "react-native-google-mobile-ads": {
+    "android_app_id": "ca-app-pub-6678100014789762~9182900886"
+  }
+
 }

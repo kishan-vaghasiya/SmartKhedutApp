@@ -70,9 +70,14 @@ Open `App.tsx` in your text editor of choice and make some changes. When you sav
 
 When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
 
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
 
+### Setup
+
+Run `npm install` or `yarn install` to fetch dependencies. The project uses a
+lightweight helper in `src/api/Services.js` to call the Open‑Meteo REST API
+directly (JSON format) — no additional SDK is required. Weather parameters such
+as temperature, humidity, cloud cover and wind speed are automatically fetched
+when the home screen receives a location update.
 ## Congratulations! :tada:
 
 You've successfully run and modified your React Native App. :partying_face:
