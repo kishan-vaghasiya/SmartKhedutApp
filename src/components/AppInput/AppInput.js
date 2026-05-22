@@ -9,6 +9,7 @@ import {
 import Icon from "react-native-vector-icons/MaterialCommunityIcons";
 import { moderateScale, scale, verticalScale } from "../../utils/Scalling";
 import COLORS from "../../theme/Colors";
+import { FONTS } from "../../theme/Fonts";
 
 export default function AppInput({
   title,
@@ -20,6 +21,7 @@ export default function AppInput({
   icon,
   isPassword,
   editable = true,
+  maxLength
 }) {
   const [focused, setFocused] = useState(false);
   const [isSecure, setIsSecure] = useState(secureTextEntry);
@@ -59,6 +61,7 @@ export default function AppInput({
           editable={editable}
           returnKeyType="next"
           selectionColor={COLORS.primary}
+          maxLength={maxLength}
         />
 
         {isPassword && (
@@ -84,8 +87,9 @@ const styles = StyleSheet.create({
   },
 
   title: {
-    fontSize: moderateScale(13),
-    fontWeight: "600",
+    fontSize: moderateScale(15),
+    // fontFamily: FONTS.semiBold,
+    fontWeight:'600',
     color: COLORS.text,
     marginBottom: verticalScale(8),
     marginLeft: scale(2),
@@ -122,6 +126,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: moderateScale(15),
     color: COLORS.text,
+    fontFamily: FONTS.regular,
     fontWeight: "400",
     paddingVertical: 0,
   },

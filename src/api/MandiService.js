@@ -1,17 +1,7 @@
-// ─── MandiService.js (v3) ─────────────────────────────────────────────────────
-// Strategy:
-//   1. GUJARAT_APMC_YARDS = hardcoded master list (all APMC yards by district)
-//   2. fetchYardPrices(marketName) = hits API with filters[market.keyword]=<name>
-//   3. fetchAllYardsWithStatus(state) = returns master list + tries to enrich
-//      each yard with latest modal price from API
-// ─────────────────────────────────────────────────────────────────────────────
 
 const AGMARKNET_API_KEY = '579b464db66ec23bdd00000186ff41e9a224457954ed90c23209e931';
 const BASE_URL = 'https://api.data.gov.in/resource/9ef84268-d588-465a-a308-a864a43d0070';
 
-// ── Master List: All Gujarat APMC Yards ──────────────────────────────────────
-// district: display name (Gujarati in parens for UI)
-// markets: exact names as they appear in Agmarknet/data.gov.in
 export const GUJARAT_APMC_YARDS = [
   {
     district: 'Ahmedabad',
@@ -167,12 +157,10 @@ export const GUJARAT_APMC_YARDS = [
   },
 ];
 
-// Flatten all markets to a searchable list
 export const ALL_GUJARAT_MARKETS = GUJARAT_APMC_YARDS.flatMap(d =>
   d.markets.map(m => ({ market: m, district: d.district, districtGu: d.districtGu, state: 'Gujarat' }))
 );
 
-// ── API helper ────────────────────────────────────────────────────────────────
 async function apiFetch(filterParams = {}, limit = 200) {
   const params = new URLSearchParams({
     'api-key': AGMARKNET_API_KEY,
@@ -203,8 +191,6 @@ function normRecord(r) {
   };
 }
 
-// ── 1. Fetch all commodities for one specific yard ────────────────────────────
-// Uses filters[market.keyword]=<exactName> + filters[state.keyword]=Gujarat
 export const fetchYardDetail = async (marketName, state = 'Gujarat') => {
   try {
     const json = await apiFetch({
@@ -213,7 +199,6 @@ export const fetchYardDetail = async (marketName, state = 'Gujarat') => {
     }, 200);
 
     if (!json.records?.length) {
-      // Try without state filter (some markets may be listed differently)
       const json2 = await apiFetch({ 'filters[market.keyword]': marketName }, 200);
       if (!json2.records?.length) return { success: false, error: `No data found for ${marketName}`, data: [] };
       return processYardRecords(json2.records);
@@ -226,7 +211,6 @@ export const fetchYardDetail = async (marketName, state = 'Gujarat') => {
 
 function processYardRecords(records) {
   const normalized = records.map(normRecord).sort((a, b) => b.date.localeCompare(a.date));
-  // Deduplicate by commodity – keep latest
   const seen = new Map();
   for (const r of normalized) {
     const key = r.commodity.toLowerCase();
@@ -235,7 +219,6 @@ function processYardRecords(records) {
   return { success: true, data: Array.from(seen.values()) };
 }
 
-// ── 2. Fetch home screen crop prices (state-level, no district filter) ────────
 export const fetchCropPrices = async (state = 'Gujarat', _district = '', crops = []) => {
   try {
     const json = await apiFetch({ 'filters[state.keyword]': state }, 500);
@@ -266,14 +249,11 @@ export const fetchCropPrices = async (state = 'Gujarat', _district = '', crops =
   }
 };
 
-// ── 3. Batch enrich yard list with live prices (optional, for yard list screen) ──
-// Fetches state-level data once, then maps modal prices back to master list
 export const enrichYardsWithPrices = async (state = 'Gujarat') => {
   try {
     const json = await apiFetch({ 'filters[state.keyword]': state }, 1000);
     if (!json.records?.length) return {};
 
-    // Build map: marketName.lower → { latestDate, topCrops[], modalRange }
     const marketMap = new Map();
     for (const r of json.records) {
       const nr = normRecord(r);
@@ -289,7 +269,6 @@ export const enrichYardsWithPrices = async (state = 'Gujarat') => {
       if (nr.modalPrice && nr.modalPrice < e.minModal) e.minModal = nr.modalPrice;
     }
 
-    // Convert to plain object keyed by lowercase market name
     const result = {};
     for (const [k, v] of marketMap.entries()) {
       result[k] = {

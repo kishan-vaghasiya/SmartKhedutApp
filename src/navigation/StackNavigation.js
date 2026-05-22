@@ -13,13 +13,23 @@ import AddPostCommunity from '../screen/CropScanner/AddPostCommunity';
 import MandiYardListScreen from '../screen/../screen/MarketingYard/Mandiyardlistscreen'
 import Mandiyarddetailscreen from '../screen/../screen/MarketingYard/Mandiyarddetailscreen'
 import CropDiseaseResult from '../screen/CropScanner/CropDiseaseResult';
+import AllBeansPrice from '../screen/Home/AllBeansPrice';
+import MandiRatesModule from '../screen/Mandi/Mandiratesmodule';
+import HelpCenter from '../screen/HelpCenter/HelpCenter';
+import ContactUs from '../screen/HelpCenter/ContactUs';
+import RateApp from '../screen/HelpCenter/RateApp';
+import EditProfile from '../screen/Profile/EditProfile';
+import ForgotPassword from '../screen/Authentication/ForgotPassword';
+import AddAgriMarketplace from '../screen/Marketplacecategories/AddAgriMarketplace';
+import Notification from '../screen/Notification/Notification';
+import Privacy from '../screen/Privacy/Privacy';
 
 const Stack = createNativeStackNavigator();
 
 const StackNavigation = () => {
   return (
     <NavigationContainer>
-      <Stack.Navigator initialRouteName="BottomTab" screenOptions={{ headerShown: false }}>
+      <Stack.Navigator initialRouteName="Splash" screenOptions={{ headerShown: false }}>
         <Stack.Screen name="Splash" component={Splash} />
         <Stack.Screen name="LanguageSelect" component={LanguageSelect} />
         <Stack.Screen name="Login" component={Login} />
@@ -33,6 +43,16 @@ const StackNavigation = () => {
         <Stack.Screen name="MandiYardList" component={MandiYardListScreen} />
         <Stack.Screen name="MandiYardDetails" component={Mandiyarddetailscreen} />
         <Stack.Screen name="CropDiseaseResult" component={CropDiseaseResult} />
+        <Stack.Screen name="AllBeansPrice" component={AllBeansPrice} />
+        <Stack.Screen name="MandiRatesModule" component={MandiRatesModule} />
+        <Stack.Screen name="Help" component={HelpCenter} />
+        <Stack.Screen name="Contact" component={ContactUs} />
+        <Stack.Screen name="Rate" component={RateApp} />
+        <Stack.Screen name="EditProfile" component={EditProfile} />
+        <Stack.Screen name="ForgotPassword" component={ForgotPassword} />
+        <Stack.Screen name="AddAgriMarketplace" component={AddAgriMarketplace} />
+        <Stack.Screen name="Notification" component={Notification} />
+        <Stack.Screen name="Privacy" component={Privacy} /> 
       </Stack.Navigator>
     </NavigationContainer>
   );

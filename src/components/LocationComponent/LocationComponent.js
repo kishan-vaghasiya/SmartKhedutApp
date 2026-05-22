@@ -16,7 +16,6 @@ import {
   checkLocationPermission,
   showPermissionAlert,
 } from '../../utils/PermissionUtils';
-// same issue here: the services helper lives under `src/api`.
 import {
   getLocationFromCoordinates,
   getCachedLocation,

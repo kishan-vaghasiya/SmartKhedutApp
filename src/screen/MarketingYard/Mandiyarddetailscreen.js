@@ -1,8 +1,3 @@
-// ─── MandiYardDetailScreen.jsx (v2) ──────────────────────────────────────────
-// Shows all commodities + prices for one specific APMC yard
-// Opened from MandiYardListScreen by tapping a market card
-// ─────────────────────────────────────────────────────────────────────────────
-
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   View, Text, FlatList, TouchableOpacity,

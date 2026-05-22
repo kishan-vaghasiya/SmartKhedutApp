@@ -12,10 +12,7 @@ import {
 import LinearGradient from 'react-native-linear-gradient';
 import GradientStatusBar from '../../components/StatusBar/GradientStatusBar';
 import { LocationDisplay } from '../../components/LocationComponent/LocationComponent';
-// the API code lives in `src/api` not `src/apis` (the folder was renamed at
-// some point).  Metro cannot resolve the incorrect path, hence the import
-// error seen when bundling.  Fix all references in this file to point at the
-// real directory.
+import { useLanguage } from '../../context/LanguageContext';
 import { getWeather } from '../../api/Services';
 import COLORS from '../../theme/Colors';
 import { moderateScale, scale, verticalScale } from '../../utils/Scalling';
@@ -49,13 +46,6 @@ const WEATHER_CODE_TO_ICON = {
 };
 
 
-const QUICK_ACTIONS = [
-  { label: 'Mandi Prices', sub: 'Live rates', colors: ['#34D399', '#059669'], icon: '📈', screen: 'Mandi' },
-  { label: 'Marketplace', sub: 'Buy & Sell', colors: ['#FB923C', '#EA580C'], icon: '🛒', screen: 'AllProduct' },
-  { label: 'Crop Advice', sub: 'Expert tips', colors: ['#C084FC', '#9333EA'], icon: '🌱', screen: 'CropAdvice' },
-  { label: 'Schemes', sub: 'Govt schemes', colors: ['#818CF8', '#4F46E5'], icon: '📋', screen: 'Schemes' },
-];
-
 const WEATHER_HOURS = [
   { time: '9AM', temp: '29°', icon: '🌤' },
   { time: '12PM', temp: '32°', icon: '☀️' },
@@ -64,8 +54,15 @@ const WEATHER_HOURS = [
   { time: '9PM', temp: '27°', icon: '🌙' },
 ];
 const Home = () => {
-
   const navigation = useNavigation();
+  const { strings } = useLanguage();
+
+  const QUICK_ACTIONS = React.useMemo(() => [
+    { label: strings.mandiprice, sub: strings.mandisub, colors: ['#34D399', '#059669'], icon: '📈', screen: 'AllBeansPrice' },
+    { label: strings.marketplace, sub: strings.marketsub, colors: ['#FB923C', '#EA580C'], icon: '🛒', screen: 'AllProduct' },
+    { label: strings.cropadvice, sub: strings.cropsub, colors: ['#C084FC', '#9333EA'], icon: '🌱', screen: 'MandiRatesModule' },
+    { label: strings.schemes, sub: strings.schemessub, colors: ['#818CF8', '#4F46E5'], icon: '📋', screen: 'Schemes' },
+  ], [strings]);
 
   const [greeting, setGreeting] = useState('');
   const [greetingEmoji, setGreetingEmoji] = useState('');
@@ -77,9 +74,9 @@ const Home = () => {
 
   useEffect(() => {
     const hour = new Date().getHours();
-    if (hour < 12) { setGreeting('Good Morning'); setGreetingEmoji('🌅'); }
-    else if (hour < 17) { setGreeting('Good Afternoon'); setGreetingEmoji('☀️'); }
-    else { setGreeting('Good Evening'); setGreetingEmoji('🌙'); }
+    if (hour < 12) { setGreeting(strings.goodmorning); setGreetingEmoji('🌅'); }
+    else if (hour < 17) { setGreeting(strings.goodafternoon); setGreetingEmoji('☀️'); }
+    else { setGreeting(strings.goodevening); setGreetingEmoji('🌙'); }
 
     Animated.parallel([
       Animated.timing(fadeAnim, { toValue: 1, duration: 700, useNativeDriver: true }),
@@ -126,7 +123,7 @@ const Home = () => {
         return { time: t.split('T')[1]?.slice(0, 5) || t, temp, icon };
       });
     }
-    return WEATHER_HOURS;
+    return WEATHER_HOURS; 
   }, [weatherInfo]);
 
   return (
@@ -186,9 +183,9 @@ const Home = () => {
               <View style={styles.purposeRow}>
                 <Text style={styles.purposeIcon}>🚜</Text>
                 <View style={styles.purposeTextWrap}>
-                  <Text style={styles.purposeTitle}>તમારો સ્માર્ટ ખેતી સાથી</Text>
+                  <Text style={styles.purposeTitle}>{strings.smartFarmingPartner}</Text>
                   <Text style={styles.purposeDesc}>
-                    આ એપ દ્વારા સચોટ હવામાન, લાઈવ બજાર ભાવ (મંડી), સરકારી યોજનાઓ અને ખેતીની લેટેસ્ટ માહિતી મેળવો.
+                    {strings.appDescription}
                   </Text>
                 </View>
               </View>
@@ -280,12 +277,12 @@ const Home = () => {
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
               <View style={styles.sectionAccent} />
-              <Text style={styles.sectionTitle}>Quick Actions</Text>
+              <Text style={styles.sectionTitle}>{strings.quickActions}</Text>
             </View>
 
             <View style={styles.actionsGrid}>
               {QUICK_ACTIONS.map((action, i) => (
-                <TouchableOpacity key={i} style={styles.actionBtn} activeOpacity={0.85}>
+                <TouchableOpacity key={i} style={styles.actionBtn} activeOpacity={0.85} onPress={() => navigation.navigate(action.screen)}>
                   <LinearGradient
                     colors={action.colors}
                     start={{ x: 0, y: 0 }}
@@ -401,8 +398,8 @@ const styles = StyleSheet.create({
   },
   bellBadge: {
     position: 'absolute',
-    top: scale(4),
-    right: scale(4),
+    top: scale(1),
+    right: scale(-4),
     width: scale(16),
     height: scale(16),
     borderRadius: scale(8),

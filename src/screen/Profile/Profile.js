@@ -317,21 +317,22 @@
 //  Warm earth tones • Wheat field aesthetic • Rich typography
 // ═══════════════════════════════════════════════════════════════════════════
 
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useMemo } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity, StyleSheet,
   Dimensions, Animated, Platform, StatusBar,
   Image, Switch, Alert,
+  Share,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { useNavigation } from '@react-navigation/native';
 import { scale } from '../../utils/Scalling';
+import { useLanguage } from '../../context/LanguageContext';
 
 const { width, height } = Dimensions.get('window');
 
-// ─── Mock User Data ───────────────────────────────────────────────────────
 const USER = {
-  name: 'રમેશભાઈ પટેલ',
+  name: 'કિશન પટેલ',
   subtitle: 'ખેડૂત • ગુજરાત',
   avatar: '👨‍🌾',
   location: 'અમદાવાદ, ગુજરાત',
@@ -347,7 +348,6 @@ const USER = {
   taluka: 'ધોળકા',
 };
 
-// ─── Stats ────────────────────────────────────────────────────────────────
 const STATS = [
   { icon: '📢', label: 'જાહેરાત', value: '8', color: '#E67E22' },
   { icon: '💬', label: 'Community', value: '34', color: '#2980B9' },
@@ -355,60 +355,47 @@ const STATS = [
   { icon: '🌾', label: 'પાક', value: '4', color: '#27AE60' },
 ];
 
-// ─── My Listings preview ─────────────────────────────────────────────────
 const MY_LISTINGS = [
   { id: '1', title: 'Mahindra 575 DI Tractor', price: '₹4,50,000', status: 'active', views: 234, category: '🚜' },
   { id: '2', title: 'ઘઉં - 50 ક્વિ.', price: '₹2,400/ક્વિ.', status: 'active', views: 89, category: '🌾' },
   { id: '3', title: 'Steel Trolley 5 Ton', price: '₹95,000', status: 'sold', views: 345, category: '🚛' },
 ];
 
-// ─── My Posts preview ────────────────────────────────────────────────────
 const MY_POSTS = [
   { id: '1', title: 'મગફળીમાં આ રોગ શું છે?', likes: 15, comments: 8, timeAgo: '2 દિ.' },
   { id: '2', title: 'ઘઉં માટે શ્રેષ્ઠ ખાતર', likes: 23, comments: 12, timeAgo: '5 દિ.' },
 ];
 
-// ─── Menu items ───────────────────────────────────────────────────────────
-const MENU_SECTIONS = [
+const getMenuSections = (strings) => [
   {
-    title: 'ખેત સેવાઓ',
+    title: strings.account,
     items: [
-      { icon: '🌦️', label: 'હવામાન', sub: 'Live forecast', screen: 'Weather', color: '#3B82F6' },
-      { icon: '🤖', label: 'AI ખેત સલાહ', sub: 'Smart farming', screen: 'AIAdvice', color: '#8B5CF6' },
-      { icon: '📊', label: 'ભાવ માહિતી', sub: 'Mandi rates', screen: 'Prices', color: '#F59E0B' },
-      { icon: '💊', label: 'રોગ-કીટક', sub: 'Scan & detect', screen: 'Disease', color: '#EF4444' },
+      { icon: '✏️', label: strings.profileEdit, sub: 'Update info', screen: 'EditProfile', color: '#10B981' },
+      { icon: '🔔', label: strings.notification, sub: 'Alerts & updates', screen: 'Notification', color: '#F97316' },
+      { icon: '🔒', label: strings.privacy, sub: 'Security settings', screen: 'Privacy', color: '#6366F1' },
+      { icon: '🌐', label: strings.languages, sub: 'Language / ભાષા', screen: 'LanguageSelect', color: '#14B8A6' },
     ],
   },
   {
-    title: 'Account',
+    title: strings.helpCenter,
     items: [
-      { icon: '✏️', label: 'Profile Edit', sub: 'Update info', screen: 'EditProfile', color: '#10B981' },
-      { icon: '🔔', label: 'Notification', sub: 'Alerts & updates', screen: 'Notifications', color: '#F97316' },
-      { icon: '🔒', label: 'Privacy', sub: 'Security settings', screen: 'Privacy', color: '#6366F1' },
-      { icon: '🌐', label: 'ભાષા', sub: 'Language / ભાષા', screen: 'Language', color: '#14B8A6' },
-    ],
-  },
-  {
-    title: 'Help & Support',
-    items: [
-      { icon: '❓', label: 'Help Center', sub: 'FAQ & guides', screen: 'Help', color: '#64748B' },
-      { icon: '📞', label: 'Contact Us', sub: 'Helpline 24/7', screen: 'Contact', color: '#22C55E' },
-      { icon: '⭐', label: 'Rate App', sub: 'Feedback', screen: 'Rate', color: '#EAB308' },
-      { icon: '📤', label: 'Share App', sub: 'Invite friends', screen: 'Share', color: '#EC4899' },
+      { icon: '❓', label: strings.helpCenter, sub: 'FAQ & guides', screen: 'Help', color: '#64748B' },
+      { icon: '📞', label: strings.contactUs, sub: 'Helpline 24/7', screen: 'Contact', color: '#22C55E' },
+      { icon: '⭐', label: strings.rateApp, sub: 'Feedback', screen: 'Rate', color: '#EAB308' },
+      { icon: '📤', label: strings.shareApp, sub: 'Invite friends', screen: 'Share', color: '#EC4899' },
     ],
   },
 ];
 
-// ═══════════════════════════════════════════════════════════════════════════
-//  MAIN COMPONENT
-// ═══════════════════════════════════════════════════════════════════════════
+
 const Profile = () => {
   const navigation = useNavigation();
+  const { strings } = useLanguage();
+  const MENU_SECTIONS = useMemo(() => getMenuSections(strings), [strings]);
   const scrollY = useRef(new Animated.Value(0)).current;
   const [notifEnabled, setNotifEnabled] = useState(true);
-  const [activeTab, setActiveTab] = useState('listings'); // 'listings' | 'posts'
+  const [activeTab, setActiveTab] = useState('listings');
 
-  // Header parallax
   const headerTranslate = scrollY.interpolate({
     inputRange: [0, 160],
     outputRange: [0, -60],
@@ -436,20 +423,28 @@ const Profile = () => {
       'શું તમે logout કરવા માંગો છો?',
       [
         { text: 'Cancel', style: 'cancel' },
-        { text: 'Logout', style: 'destructive', onPress: () => {} },
+        { text: 'Logout', style: 'destructive', onPress: () => { } },
       ]
     );
+  };
+
+  const handleShareApp = async () => {
+    try {
+      await Share.share({
+        title: 'Smart Khedut',
+        message: 'Smart Khedut માં શેર કરો! દેશના ખેડૂત મિત્રોને આ એપ જાણો. ડાઉનલોડ કરો: https://smartkhedut.app',
+        url: Platform.OS === 'ios' ? 'https://smartkhedut.app' : undefined,
+      });
+    } catch (error) {
+      Alert.alert('Share failed', error.message);
+    }
   };
 
   return (
     <View style={S.root}>
       <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
 
-      {/* ══════════════════════════════════════════
-          HERO HEADER — parallax
-      ══════════════════════════════════════════ */}
       <Animated.View style={[S.heroWrap, { transform: [{ translateY: headerTranslate }], opacity: headerOpacity }]}>
-        {/* Rich earthy gradient */}
         <LinearGradient
           colors={['#1a3a1a', '#2d5a1b', '#4a7c2a', '#5d8f34']}
           style={StyleSheet.absoluteFill}
@@ -457,26 +452,21 @@ const Profile = () => {
           end={{ x: 1, y: 1 }}
         />
 
-        {/* Wheat field texture circles */}
         <View style={S.heroOrb1} />
         <View style={S.heroOrb2} />
         <View style={S.heroOrb3} />
 
-        {/* Decorative wheat stalks */}
         <Text style={S.heroBgEmoji1}>🌾</Text>
         <Text style={S.heroBgEmoji2}>🌿</Text>
         <Text style={S.heroBgEmoji3}>🌱</Text>
 
-        {/* Settings button top-right */}
         <TouchableOpacity style={S.settingsBtn}>
           <View style={S.settingsBtnGlass}>
             <Text style={S.settingsBtnIcon}>⚙️</Text>
           </View>
         </TouchableOpacity>
 
-        {/* ─ Avatar Section ─ */}
         <Animated.View style={[S.avatarSection, { transform: [{ scale: avatarScale }, { translateY: avatarY }] }]}>
-          {/* Avatar ring */}
           <View style={S.avatarRing}>
             <LinearGradient
               colors={['#f7971e', '#ffd200', '#f7971e']}
@@ -489,7 +479,6 @@ const Profile = () => {
             </LinearGradient>
           </View>
 
-          {/* Verified badge */}
           {USER.verified && (
             <View style={S.verifiedBadge}>
               <Text style={S.verifiedBadgeText}>✓</Text>
@@ -497,20 +486,9 @@ const Profile = () => {
           )}
         </Animated.View>
 
-        {/* ─ Name & Info ─ */}
         <Text style={S.heroName}>{USER.name}</Text>
         <Text style={S.heroSub}>{USER.subtitle}</Text>
 
-        {/* Rating */}
-        <View style={S.ratingRow}>
-          <Text style={S.ratingStar}>⭐</Text>
-          <Text style={S.ratingNum}>{USER.rating}</Text>
-          <Text style={S.ratingTotal}>({USER.totalRatings} ratings)</Text>
-          <View style={S.ratingDot} />
-          <Text style={S.memberSince}>Since {USER.memberSince}</Text>
-        </View>
-
-        {/* Location chips */}
         <View style={S.chipRow}>
           <View style={S.infoChip}>
             <Text style={S.infoChipIcon}>📍</Text>
@@ -522,13 +500,9 @@ const Profile = () => {
           </View>
         </View>
 
-        {/* Bottom wave */}
         <View style={S.heroWave} />
       </Animated.View>
 
-      {/* ══════════════════════════════════════════
-          SCROLLABLE CONTENT
-      ══════════════════════════════════════════ */}
       <Animated.ScrollView
         style={S.scrollView}
         contentContainerStyle={S.scrollContent}
@@ -539,119 +513,19 @@ const Profile = () => {
         )}
         scrollEventThrottle={16}
       >
-        {/* Spacer for hero */}
         <View style={{ height: 340 }} />
 
-        {/* ── STATS ROW ── */}
-        <View style={S.statsCard}>
-          {STATS.map((stat, i) => (
-            <React.Fragment key={stat.label}>
-              <View style={S.statItem}>
-                <Text style={S.statIcon}>{stat.icon}</Text>
-                <Text style={[S.statValue, { color: stat.color }]}>{stat.value}</Text>
-                <Text style={S.statLabel}>{stat.label}</Text>
-              </View>
-              {i < STATS.length - 1 && <View style={S.statDivider} />}
-            </React.Fragment>
-          ))}
-        </View>
-
-        {/* ── BIO & FARM INFO ── */}
         <View style={S.section}>
           <View style={S.sectionHeader}>
             <Text style={S.sectionHeaderIcon}>🌱</Text>
-            <Text style={S.sectionTitle}>ખેત વિગત</Text>
+            <Text style={S.sectionTitle}>{strings.farmDetails}</Text>
           </View>
 
-          {/* Bio */}
           <View style={S.bioBox}>
             <Text style={S.bioText}>{USER.bio}</Text>
           </View>
-
-          {/* Farm chips */}
-          <View style={S.farmGrid}>
-            <View style={S.farmItem}>
-              <LinearGradient colors={['#2d5a1b','#4a7c2a']} style={S.farmItemGrad}>
-                <Text style={S.farmItemIcon}>🗺️</Text>
-                <Text style={S.farmItemValue}>{USER.land}</Text>
-                <Text style={S.farmItemLabel}>જમીન</Text>
-              </LinearGradient>
-            </View>
-            <View style={S.farmItem}>
-              <LinearGradient colors={['#7a3b00','#b85c00']} style={S.farmItemGrad}>
-                <Text style={S.farmItemIcon}>📍</Text>
-                <Text style={S.farmItemValue}>{USER.taluka}</Text>
-                <Text style={S.farmItemLabel}>તાલુકો</Text>
-              </LinearGradient>
-            </View>
-            <View style={S.farmItem}>
-              <LinearGradient colors={['#1a4a6b','#2980B9']} style={S.farmItemGrad}>
-                <Text style={S.farmItemIcon}>🏛️</Text>
-                <Text style={S.farmItemValue}>{USER.district}</Text>
-                <Text style={S.farmItemLabel}>જિલ્લો</Text>
-              </LinearGradient>
-            </View>
-          </View>
-
-          {/* Crop tags */}
-          <Text style={S.cropTagsTitle}>🌾 મારા પાક</Text>
-          <View style={S.cropTagsRow}>
-            {USER.crops.map(crop => (
-              <View key={crop} style={S.cropTag}>
-                <Text style={S.cropTagText}>{crop}</Text>
-              </View>
-            ))}
-          </View>
         </View>
-
-        {/* ── MY ACTIVITY TABS ── */}
         <View style={S.section}>
-          <View style={S.tabBar}>
-            <TouchableOpacity
-              style={[S.tab, activeTab === 'listings' && S.tabActive]}
-              onPress={() => setActiveTab('listings')}
-            >
-              <Text style={[S.tabText, activeTab === 'listings' && S.tabTextActive]}>
-                📢 મારી જાહેરાત
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[S.tab, activeTab === 'posts' && S.tabActive]}
-              onPress={() => setActiveTab('posts')}
-            >
-              <Text style={[S.tabText, activeTab === 'posts' && S.tabTextActive]}>
-                💬 Posts
-              </Text>
-            </TouchableOpacity>
-          </View>
-
-          {activeTab === 'listings' && (
-            <View style={S.tabContent}>
-              {MY_LISTINGS.map(item => (
-                <TouchableOpacity key={item.id} style={S.listingRow} activeOpacity={0.85}>
-                  <View style={S.listingIconBox}>
-                    <Text style={S.listingCatIcon}>{item.category}</Text>
-                  </View>
-                  <View style={S.listingInfo}>
-                    <Text style={S.listingTitle} numberOfLines={1}>{item.title}</Text>
-                    <View style={S.listingMeta}>
-                      <Text style={S.listingPrice}>{item.price}</Text>
-                      <Text style={S.listingViews}>👁 {item.views}</Text>
-                    </View>
-                  </View>
-                  <View style={[S.listingStatus, { backgroundColor: item.status === 'active' ? '#DCFCE7' : '#FEE2E2' }]}>
-                    <Text style={[S.listingStatusText, { color: item.status === 'active' ? '#16A34A' : '#DC2626' }]}>
-                      {item.status === 'active' ? '● Active' : '✓ Sold'}
-                    </Text>
-                  </View>
-                </TouchableOpacity>
-              ))}
-              <TouchableOpacity style={S.seeAllBtn}>
-                <Text style={S.seeAllText}>બધી જાહેરાત જુઓ →</Text>
-              </TouchableOpacity>
-            </View>
-          )}
-
           {activeTab === 'posts' && (
             <View style={S.tabContent}>
               {MY_POSTS.map(item => (
@@ -675,7 +549,6 @@ const Profile = () => {
           )}
         </View>
 
-        {/* ── QUICK NOTIFICATION TOGGLE ── */}
         <View style={S.notifCard}>
           <View style={S.notifLeft}>
             <View style={S.notifIconBox}>
@@ -694,7 +567,6 @@ const Profile = () => {
           />
         </View>
 
-        {/* ── MENU SECTIONS ── */}
         {MENU_SECTIONS.map((section) => (
           <View key={section.title} style={S.section}>
             <Text style={S.menuSectionTitle}>{section.title}</Text>
@@ -704,7 +576,14 @@ const Profile = () => {
                   <TouchableOpacity
                     style={S.menuRow}
                     activeOpacity={0.75}
-                    onPress={() => navigation.navigate(item.screen)}
+                    onPress={() => {
+                      if (item.screen === 'Share') {
+                        handleShareApp();
+                      } else {
+                        navigation.navigate(item.screen, item.screen === 'LanguageSelect' ? { fromSettings: true } : undefined);
+                      }
+
+                    }}
                   >
                     <View style={[S.menuIconBox, { backgroundColor: item.color + '18' }]}>
                       <Text style={S.menuIcon}>{item.icon}</Text>
@@ -722,7 +601,6 @@ const Profile = () => {
           </View>
         ))}
 
-        {/* ── APP VERSION + LOGOUT ── */}
         <View style={S.bottomSection}>
           <View style={S.appInfoRow}>
             <Text style={S.appLogo}>🌾</Text>
@@ -750,16 +628,12 @@ const Profile = () => {
   );
 };
 
-// ═══════════════════════════════════════════════════════════════════════════
-//  STYLES
-// ═══════════════════════════════════════════════════════════════════════════
 const S = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#F5F3EE' },
 
   scrollView: { flex: 1 },
   scrollContent: { paddingBottom: 20 },
 
-  // ── HERO ──────────────────────────────────────────────────────────────────
   heroWrap: {
     position: 'absolute', top: 0, left: 0, right: 0,
     height: 360,
@@ -809,9 +683,9 @@ const S = StyleSheet.create({
   // ── STATS CARD ────────────────────────────────────────────────────────────
   statsCard: {
     flexDirection: 'row',
-     alignItems: 'center',
-     top:scale(15),
-     marginVertical: scale(10),
+    alignItems: 'center',
+    top: scale(15),
+    marginVertical: scale(10),
     backgroundColor: '#FFF',
     marginHorizontal: 16, borderRadius: 20,
     paddingVertical: 16, paddingHorizontal: 8,

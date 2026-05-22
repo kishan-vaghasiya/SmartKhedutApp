@@ -15,8 +15,9 @@ import { useNavigation } from '@react-navigation/native';
 import { moderateScale, scale, verticalScale } from '../../utils/Scalling';
 import COLORS from '../../theme/Colors';
 import GradientStatusBar from '../../components/StatusBar/GradientStatusBar';
+import { useLanguage } from "../../context/LanguageContext";
 
-// ─── Sample Data ─────────────────────────────────────────────────────────────
+
 
 const INITIAL_PRODUCTS = [
   {
@@ -100,7 +101,6 @@ const CATEGORIES = [
   { id: 'fruits', label: 'ફળો', icon: '🍎' },
 ];
 
-// ─── Sub-components ───────────────────────────────────────────────────────────
 
 const CategoryChip = ({ cat, isActive, onPress }) => (
   <TouchableOpacity
@@ -118,15 +118,16 @@ const CategoryChip = ({ cat, isActive, onPress }) => (
 const EmptyState = () => (
   <View style={styles.emptyWrap}>
     <Text style={styles.emptyEmoji}>🌿</Text>
-    <Text style={styles.emptyTitle}>કોઈ ઉત્પાદન મળ્યું નથી</Text>
-    <Text style={styles.emptyHint}>શ્રેણી બદલો અથવા નવી ખોજ કરો</Text>
+    <Text style={styles.emptyTitle}>{strings.noProductFound}</Text>
+    <Text style={styles.emptyHint}>{strings.changeCategoryOrSearch}</Text>
   </View>
 );
 
-// ─── Main Screen ──────────────────────────────────────────────────────────────
 
 const AllProduct = () => {
   const navigation = useNavigation();
+  const { strings } = useLanguage();
+  
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [products] = useState(INITIAL_PRODUCTS);
@@ -166,10 +167,10 @@ const AllProduct = () => {
 
       <View style={styles.resultRow}>
         <Text style={styles.resultCount}>
-          {filteredProducts.length} ઉત્પાદન મળ્યા
+          {filteredProducts.length} {strings.productsFound}
         </Text>
         <View style={styles.sortPill}>
-          <Text style={styles.sortText}>⬇ નવા પ્રથમ</Text>
+          <Text style={styles.sortText}>⬇ {strings.newestFirst}</Text>
         </View>
       </View>
     </>
@@ -191,14 +192,14 @@ const AllProduct = () => {
         <View style={styles.decCircle2} />
 
         <View style={styles.headerContent}>
-          <Text style={styles.headerTitle}>બજાર 🛒</Text>
-          <Text style={styles.headerSub}>ખેડૂત-થી-ગ્રાહક સીધો સોદો</Text>
+          <Text style={styles.headerTitle}>{strings.marketTitle} 🛒</Text>
+          <Text style={styles.headerSub}>{strings.marketSub}</Text>
         </View>
         <View style={styles.searchBar}>
           <Text style={styles.searchEmoji}>🔍</Text>
           <TextInput
             style={styles.searchInput}
-            placeholder="પાક અથવા વેચનાર શોધો..."
+            placeholder={strings.marketPlaceholder}
             placeholderTextColor="#B0B8C1"
             value={searchQuery}
             onChangeText={setSearchQuery}
@@ -220,7 +221,7 @@ const AllProduct = () => {
               colors={['#22C55E', '#16A34A']}
               style={styles.addBtnGrad}
             >
-              <Text style={styles.addBtnText}>+ નવું</Text>
+              <Text style={styles.addBtnText}>+ {strings.new}</Text>
             </LinearGradient>
           </TouchableOpacity>
         </View>
@@ -409,7 +410,7 @@ const styles = StyleSheet.create({
   // ── FlatList content
   listContent: {
     paddingHorizontal: scale(8),
-    paddingBottom: verticalScale(28),
+    paddingBottom: verticalScale(70),
   },
 
   // ── Empty State

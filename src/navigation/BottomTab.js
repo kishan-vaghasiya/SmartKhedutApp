@@ -9,6 +9,7 @@ import Profile from '../screen/Profile/Profile';
 import MarketplaceCategories from '../screen/Marketplacecategories/Marketplacecategories'
 import News from '../screen/News/News';
 import CropDiseaseScanner from '../screen/CropScanner/CropDiseaseScanner';
+import GovtSchemesModule from '../screen/GovtSchemes/GovtSchemesModule';
 
 const Tab = createBottomTabNavigator();
 
@@ -20,8 +21,8 @@ export default function BottomTab() {
                     let iconName;
                     if (route.name === 'Home') {
                         iconName = focused ? 'home' : 'home-outline';
-                    } else if (route.name === 'CropScanner') {
-                        iconName = focused ? 'camera' : 'camera-outline';
+                    } else if (route.name === 'GovtSchemesModule') {
+                        iconName = focused ? 'newspaper' : 'newspaper-outline';
                     } else if (route.name === 'AllProduct') {
                         iconName = focused ? 'cash' : 'cash-outline';
                     } else if (route.name === 'Profile') {
@@ -30,10 +31,7 @@ export default function BottomTab() {
                     else if (route.name === 'MarketplaceCategories') {
                         iconName = focused ? 'cart' : 'cart-outline';
                     }
-                    else if (route.name === 'News') {
-                        iconName = focused ? 'newspaper' : 'newspaper-outline';
-                    }
-
+                  
                     return <Icon name={iconName} size={moderateScale(24)} color={color} />;
                 },
                 tabBarStyle: {
@@ -65,10 +63,9 @@ export default function BottomTab() {
             })}
         >
             <Tab.Screen name="Home" component={Home} />
-            <Tab.Screen name="CropScanner" component={CropDiseaseScanner} />
+            <Tab.Screen name="GovtSchemesModule" component={GovtSchemesModule} options={{ tabBarLabel: 'Schemes' }} />
             <Tab.Screen name="AllProduct" component={AllProduct} options={{ tabBarLabel: 'Product' }} />
             <Tab.Screen name="MarketplaceCategories" component={MarketplaceCategories} options={{ tabBarLabel: 'Market' }} />
-            {/* <Tab.Screen name="News" component={News} options={{ tabBarLabel: 'News' }} /> */}
             <Tab.Screen name="Profile" component={Profile} />
         </Tab.Navigator>
     );

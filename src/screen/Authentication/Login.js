@@ -17,6 +17,7 @@ import COLORS from "../../theme/Colors";
 import { moderateScale, scale, verticalScale } from "../../utils/Scalling";
 import GradientStatusBar from "../../components/StatusBar/GradientStatusBar";
 import { useLanguage } from "../../context/LanguageContext";
+import { FONTS } from "../../theme/Fonts";
 
 const { height } = Dimensions.get("window");
 
@@ -55,7 +56,7 @@ export default function Login({ navigation }) {
             <Text style={styles.subtitle}>
               Digital Solution for Farmers
             </Text>
-          </LinearGradient>
+          </LinearGradient> 
 
           <View style={styles.card}>
             <Text style={styles.loginTitle}>{strings.login_title}</Text>
@@ -82,8 +83,8 @@ export default function Login({ navigation }) {
               isPassword
             />
 
-            <TouchableOpacity style={styles.forgotWrap}>
-              <Text style={styles.forgotText}>{strings.forgot_password}</Text>
+            <TouchableOpacity style={styles.forgotWrap} onPress={() => navigation.navigate('ForgotPassword')}>
+              <Text style={styles.forgotText}>{strings.forgot_password}?</Text>
             </TouchableOpacity>
 
             <AppButton title={strings.login_button} onPress={handleSignIn} />
@@ -96,7 +97,6 @@ export default function Login({ navigation }) {
                 <Text style={styles.signupLink}>{strings.sign_up_link}</Text>
               </TouchableOpacity>
             </View>
-
             <View style={styles.spacer} />
           </View>
         </ScrollView>
@@ -114,12 +114,10 @@ const styles = StyleSheet.create({
   keyboardView: {
     flex: 1,
   },
-
   scrollContent: {
     flexGrow: 1,
     justifyContent: 'flex-start',
   },
-
   header: {
     height: verticalScale(220),
     justifyContent: "center",
@@ -128,20 +126,20 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: moderateScale(30),
     overflow: "hidden",
   },
-
   appName: {
     fontSize: scale(34),
-    fontWeight: "bold",
+    // fontFamily: FONTS.extraBold,
     color:COLORS.white,
+    fontWeight:'bold'
   },
-
   subtitle: {
     fontSize: scale(15),
     color: "#E8F5E9",
     marginTop: verticalScale(6),
+    // fontFamily: FONTS.semiBold,
+    fontWeight:'600'
   },
-
-  circleSmall: {
+  circleSmall: {  
     position: "absolute",
     width: scale(80),
     height: scale(80),
@@ -150,7 +148,6 @@ const styles = StyleSheet.create({
     top: -20,
     left: -20,
   },
-
   circleBig: {
     position: "absolute",
     width: scale(135),
@@ -160,7 +157,6 @@ const styles = StyleSheet.create({
     bottom: -40,
     right: -40,
   },
-
   card: {
     flex: 1,
     backgroundColor: "#fff",
@@ -179,33 +175,32 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 8,
   },
-
   loginTitle: {
     fontSize: scale(24),
-    fontWeight: "700",
+    // fontFamily: FONTS.bold,
     textAlign: "center",
     marginBottom: verticalScale(4),
     color: COLORS.text,
+    fontWeight:'bold'
   },
-
   loginSub: {
     fontSize: scale(14),
     color: COLORS.grey,
     textAlign: "center",
     marginBottom: verticalScale(28),
+    // fontFamily: FONTS.semiBold,
+    fontWeight:'600'
   },
-
   forgotWrap: {
     alignItems: "flex-end",
     marginBottom: verticalScale(12),
   },
-
   forgotText: {
     color: COLORS.primary,
     fontSize: scale(13),
-    fontWeight: "500",
+    // fontFamily: FONTS.medium,
+      fontWeight:'500'
   },
-
   signupWrap: {
     flexDirection: "row",
     justifyContent: "center",
@@ -213,18 +208,18 @@ const styles = StyleSheet.create({
     marginTop: verticalScale(24),
     flexWrap: "wrap",
   },
-
   signupText: {
     color: COLORS.grey,
     fontSize: scale(14),
+    // fontFamily: FONTS.regular,
+    fontWeight:'400'
   },
-
   signupLink: {
     color: COLORS.primary,
     fontSize: scale(14),
-    fontWeight: "600",
+    // fontFamily: FONTS.bold,
+    fontWeight:'bold'
   },
-
   spacer: {
     height: verticalScale(20),
   },

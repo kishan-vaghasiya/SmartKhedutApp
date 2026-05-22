@@ -55,13 +55,11 @@ const MandiYardListScreen = ({ navigation, route }) => {
 
   useEffect(() => { loadLiveData(); }, [loadLiveData]);
 
-  // District list for filter
   const districts = useMemo(() =>
     ['All', ...GUJARAT_APMC_YARDS.map(d => d.district)],
     []
   );
 
-  // Filter logic
   const filteredSections = useMemo(() => {
     const q = search.toLowerCase().trim();
     return GUJARAT_APMC_YARDS
@@ -99,7 +97,6 @@ const MandiYardListScreen = ({ navigation, route }) => {
         <View style={[styles.cardAccent, { backgroundColor: accentColor }]} />
 
         <View style={styles.cardBody}>
-          {/* Top */}
           <View style={styles.cardTop}>
             <View style={[styles.iconWrap, { backgroundColor: accentColor + '18' }]}>
               <Text style={styles.iconText}>🏪</Text>
@@ -113,11 +110,9 @@ const MandiYardListScreen = ({ navigation, route }) => {
             </View>
           </View>
 
-          {/* Live data row */}
           <Animated.View style={{ opacity: fadeAnim }}>
             {live ? (
               <View style={styles.liveRow}>
-                {/* Crop pills */}
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.pillScroll}>
                   {live.cropNames.map((c, i) => (
                     <View key={i} style={[styles.pill, { borderColor: accentColor + '60', backgroundColor: accentColor + '10' }]}>
@@ -131,7 +126,6 @@ const MandiYardListScreen = ({ navigation, route }) => {
                   )}
                 </ScrollView>
 
-                {/* Stats */}
                 <View style={styles.statsRow}>
                   <View style={styles.stat}>
                     <Text style={styles.statIcon}>🌾</Text>
@@ -256,7 +250,6 @@ const MandiYardListScreen = ({ navigation, route }) => {
         </ScrollView>
       </View>
 
-      {/* ── Section List */}
       <SectionList
         sections={filteredSections}
         keyExtractor={(item, index) => `${item}-${index}`}

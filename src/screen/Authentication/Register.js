@@ -13,13 +13,10 @@ import {
 import LinearGradient from "react-native-linear-gradient";
 import AppInput from "../../components/AppInput/AppInput";
 import AppButton from "../../components/AppButton/AppButton";
-import UserTypeDropdown from "../../components/UserTypeDropdown/UserTypeDropdown";
-import CustomDropdown from "../../components/CustomDropdown/CustomDropdown";
 import COLORS from "../../theme/Colors";
 import { moderateScale, scale, verticalScale } from "../../utils/Scalling";
 import GradientStatusBar from "../../components/StatusBar/GradientStatusBar";
 import { useLanguage } from "../../context/LanguageContext";
-import { state } from "../../utils/StateData";
 
 const { height } = Dimensions.get("window");
 
@@ -27,25 +24,7 @@ export default function Register({ navigation }) {
   const [username, setUsername] = useState("");
   const [mobile, setMobile] = useState("");
   const [password, setPassword] = useState("");
-  const [selectedState, setSelectedState] = useState(null);
-  const [selectedCity, setSelectedCity] = useState(null);
   const { strings } = useLanguage();
-
-  const citiesData = useMemo(() => {
-    const selectedStateData = state.find(s => s.isoCode === selectedState);
-    if (selectedStateData) {
-      return selectedStateData.cities.map(city => ({
-        id: city,
-        name: city
-      }));
-    }
-    return [];
-  }, [selectedState]);
-
-  const statesData = state.map(s => ({
-    id: s.isoCode,
-    name: s.name
-  }));
 
   const handleSignUp = () => {
     if (!username.trim()) {
@@ -60,15 +39,6 @@ export default function Register({ navigation }) {
       alert(strings.password_required);
       return;
     }
-    if (!selectedState) {
-      alert("Please select a state");
-      return;
-    }
-    if (!selectedCity) {
-      alert("Please select a city");
-      return;
-    }
-   
     navigation.navigate('BottomTab');
   };
 
@@ -118,6 +88,7 @@ export default function Register({ navigation }) {
               onChangeText={setMobile}
               keyboardType="number-pad"
               icon="phone"
+              maxLength={10}                    
             />
 
             <AppInput
@@ -129,30 +100,6 @@ export default function Register({ navigation }) {
               icon="lock"
               isPassword
             />
-
-            {/* <CustomDropdown
-              title="State"
-              placeholder="Select your state"
-              data={statesData}
-              value={selectedState}
-              onSelect={(stateCode) => {
-                setSelectedState(stateCode);
-                setSelectedCity(null); 
-              }}
-              displayKey="name"
-              valueKey="id"
-            /> */}
-
-            {/* <CustomDropdown
-              title="City"
-              placeholder="Select your city"
-              data={citiesData}
-              value={selectedCity}
-              onSelect={setSelectedCity}
-              displayKey="name"
-              valueKey="id"
-              disabled={!selectedState}
-            /> */}
 
             <AppButton title={strings.register_button} onPress={handleSignUp} />
 
@@ -211,7 +158,7 @@ const styles = StyleSheet.create({
 
   circleSmall: {
     position: "absolute",
-   width: scale(80),
+    width: scale(80),
     height: scale(80),
     borderRadius: moderateScale(45),
     backgroundColor: "rgba(255,255,255,0.25)",

@@ -14,11 +14,9 @@ import {
   RefreshControl,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-// correct path for mandi services helper module
 import { fetchCropPrices } from '../../api/MandiService';
 import { moderateScale, scale, verticalScale } from '../../utils/Scalling';
 
-// ─── Config ──────────────────────────────────────────────────────────────────
 
 const CROP_FILTERS = [
   { label: 'All',       key: null,        icon: '🌾' },
@@ -64,16 +62,14 @@ function formatPrice(val) {
   return `₹${val.toLocaleString('en-IN')}`;
 }
 
-// ─── Component ───────────────────────────────────────────────────────────────
 
 const MandiPriceSection = ({ locationData, onSeeAll }) => {
   const [prices, setPrices]         = useState([]);
   const [loading, setLoading]       = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError]           = useState(null);
-  const [activeFilter, setActiveFilter] = useState(null); // null = All
+  const [activeFilter, setActiveFilter] = useState(null);
 
-  // Derive state name from locationData
   const stateName  = locationData?.state    || '';
   const districtName = locationData?.district || locationData?.city || '';
 
@@ -96,19 +92,16 @@ const MandiPriceSection = ({ locationData, onSeeAll }) => {
     isRefresh ? setRefreshing(false) : setLoading(false);
   }, [stateName, districtName, activeFilter]);
 
-  // Load when location becomes available or filter changes
   useEffect(() => {
     loadPrices();
   }, [loadPrices]);
 
-  // Filter displayed prices by active crop
   const displayedPrices = activeFilter
     ? prices.filter(p => p.commodity.toLowerCase().includes(activeFilter.toLowerCase()))
     : prices;
 
   return (
     <View style={styles.wrapper}>
-      {/* ── Section Header */}
       <View style={styles.sectionHeader}>
         <View style={[styles.accent, { backgroundColor: '#10B981' }]} />
         <Text style={styles.sectionTitle}>Live Mandi Prices</Text>
@@ -120,7 +113,6 @@ const MandiPriceSection = ({ locationData, onSeeAll }) => {
         </TouchableOpacity>
       </View>
 
-      {/* ── Crop Filter Chips */}
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -144,16 +136,13 @@ const MandiPriceSection = ({ locationData, onSeeAll }) => {
         })}
       </ScrollView>
 
-      {/* ── Content */}
       <View style={styles.card}>
-        {/* Table header */}
         <View style={styles.tableHeader}>
           <Text style={[styles.thText, { flex: 2 }]}>Crop / Market</Text>
           <Text style={[styles.thText, { flex: 1, textAlign: 'center' }]}>Modal ₹/Q</Text>
           <Text style={[styles.thText, { flex: 1, textAlign: 'right' }]}>Min–Max</Text>
         </View>
 
-        {/* Loading */}
         {loading && (
           <View style={styles.center}>
             <ActivityIndicator size="large" color="#10B981" />
@@ -161,7 +150,6 @@ const MandiPriceSection = ({ locationData, onSeeAll }) => {
           </View>
         )}
 
-        {/* No location */}
         {!loading && !stateName && (
           <View style={styles.center}>
             <Text style={styles.emptyIcon}>📍</Text>
@@ -169,7 +157,6 @@ const MandiPriceSection = ({ locationData, onSeeAll }) => {
           </View>
         )}
 
-        {/* Error */}
         {!loading && error && (
           <View style={styles.center}>
             <Text style={styles.emptyIcon}>⚠️</Text>
@@ -180,7 +167,6 @@ const MandiPriceSection = ({ locationData, onSeeAll }) => {
           </View>
         )}
 
-        {/* Empty results */}
         {!loading && !error && stateName && displayedPrices.length === 0 && (
           <View style={styles.center}>
             <Text style={styles.emptyIcon}>🌾</Text>
@@ -188,13 +174,11 @@ const MandiPriceSection = ({ locationData, onSeeAll }) => {
           </View>
         )}
 
-        {/* Price Rows */}
         {!loading && displayedPrices.map((item, i) => (
           <View
             key={`${item.commodity}-${item.market}-${i}`}
             style={[styles.row, i < displayedPrices.length - 1 && styles.rowBorder]}
           >
-            {/* Crop + Market */}
             <View style={[styles.cropCell, { flex: 2 }]}>
               <View style={styles.iconWrap}>
                 <Text style={styles.cropIcon}>{getCropIcon(item.commodity)}</Text>
@@ -210,13 +194,11 @@ const MandiPriceSection = ({ locationData, onSeeAll }) => {
               </View>
             </View>
 
-            {/* Modal Price (big, center) */}
             <View style={{ flex: 1, alignItems: 'center' }}>
               <Text style={styles.modalPrice}>{formatPrice(item.modalPrice)}</Text>
               <Text style={styles.priceLabel}>modal</Text>
             </View>
 
-            {/* Min-Max */}
             <View style={{ flex: 1, alignItems: 'flex-end' }}>
               <Text style={styles.minMax}>
                 {formatPrice(item.minPrice)}
@@ -229,7 +211,6 @@ const MandiPriceSection = ({ locationData, onSeeAll }) => {
           </View>
         ))}
 
-        {/* Footer */}
         {!loading && displayedPrices.length > 0 && (
           <TouchableOpacity style={styles.footer} onPress={onSeeAll}>
             <LinearGradient colors={['#F0FDF4', '#DCFCE7']} style={styles.footerGrad}>
@@ -239,7 +220,6 @@ const MandiPriceSection = ({ locationData, onSeeAll }) => {
         )}
       </View>
 
-      {/* Last updated note */}
       {!loading && displayedPrices.length > 0 && (
         <Text style={styles.updateNote}>
           🔄 Data from data.gov.in Agmarknet • Updates daily
@@ -251,15 +231,12 @@ const MandiPriceSection = ({ locationData, onSeeAll }) => {
 
 export default MandiPriceSection;
 
-// ─── Styles ──────────────────────────────────────────────────────────────────
-
 const styles = StyleSheet.create({
   wrapper: {
     paddingHorizontal: scale(16),
     marginTop: verticalScale(22),
   },
 
-  // Header
   sectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -301,7 +278,6 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
 
-  // Filter chips
   filterRow: {
     paddingBottom: verticalScale(12),
     gap: scale(8),
@@ -335,7 +311,6 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
 
-  // Card
   card: {
     backgroundColor: '#FFFFFF',
     borderRadius: moderateScale(22),
@@ -362,7 +337,6 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
   },
 
-  // Row
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -426,7 +400,6 @@ const styles = StyleSheet.create({
     color: '#D1D5DB',
   },
 
-  // States
   center: {
     paddingVertical: verticalScale(28),
     alignItems: 'center',
@@ -462,7 +435,6 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
 
-  // Footer
   footer: {
     overflow: 'hidden',
   },
@@ -477,8 +449,6 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: '#16A34A',
   },
-
-  // Update note
   updateNote: {
     fontSize: moderateScale(10),
     color: '#9CA3AF',

@@ -1,508 +1,351 @@
-// // ═══════════════════════════════════════════════════════════════════════════
-// //  MarketplaceCategories.jsx  —  FIXED VERSION
-// //  Liquid Glass UI • Category Grid — Emoji + Label properly visible
-// // ═══════════════════════════════════════════════════════════════════════════
-
-// import React, { useState, useRef } from 'react';
-// import {
-//   View, Text, TouchableOpacity, StyleSheet,
-//   FlatList, Dimensions, TextInput, StatusBar,
-//   Animated, Platform,
-// } from 'react-native';
-// import LinearGradient from 'react-native-linear-gradient';
-// import { useNavigation } from '@react-navigation/native';
-
-// const { width } = Dimensions.get('window');
-
-// // ── Grid math — 3 columns, fixed sizes ───────────────────────────────────
-// const COLS = 3;
-// const H_PAD = 14;         // horizontal screen padding
-// const GAP = 10;           // gap between cards
-// const CELL_W = Math.floor((width - H_PAD * 2 - GAP * (COLS - 1)) / COLS);
-// const CELL_H = CELL_W + 18; // cards slightly taller than wide
-
-// // ─── Category Data ────────────────────────────────────────────────────────
-// export const CATEGORIES = [
-//   { id: 'cow',        label: 'ગાય',          emoji: '🐄', gradient: ['#FF6B35','#FF8E53'], glow: '#FF6B35' },
-//   { id: 'buffalo',    label: 'ભેંસ',          emoji: '🐃', gradient: ['#667eea','#764ba2'], glow: '#667eea' },
-//   { id: 'bullock',    label: 'બળદ-ગોઢળા',   emoji: '🐂', gradient: ['#f093fb','#f5576c'], glow: '#f093fb' },
-//   { id: 'horse',      label: 'ઘોડા',          emoji: '🐎', gradient: ['#4facfe','#00f2fe'], glow: '#4facfe' },
-//   { id: 'sheep',      label: 'ઘેટા-બકરા',    emoji: '🐑', gradient: ['#43e97b','#38f9d7'], glow: '#43e97b' },
-//   { id: 'camel',      label: 'ઊંટ',           emoji: '🐪', gradient: ['#fa709a','#fee140'], glow: '#fa709a' },
-//   { id: 'dog',        label: 'કુતરા',         emoji: '🐕', gradient: ['#a18cd1','#fbc2eb'], glow: '#a18cd1' },
-//   { id: 'poultry',    label: 'મરઘાં-કબૂતર',  emoji: '🐓', gradient: ['#f6d365','#fda085'], glow: '#f6d365' },
-//   { id: 'crop',       label: 'ખેત પેદાશ',    emoji: '🌽', gradient: ['#11998e','#38ef7d'], glow: '#38ef7d' },
-//   { id: 'seeds',      label: 'બિયારણ-દવા',   emoji: '🌿', gradient: ['#56ab2f','#a8e063'], glow: '#56ab2f' },
-//   { id: 'organic',    label: 'ઓર્ગેનિક',     emoji: '🥦', gradient: ['#0f9b58','#00bf72'], glow: '#0f9b58' },
-//   { id: 'nursery',    label: 'નર્સરી રોપ',    emoji: '🌺', gradient: ['#f953c6','#b91d73'], glow: '#f953c6' },
-//   { id: 'tractor',    label: 'ટ્રેક્ટર',     emoji: '🚜', gradient: ['#1FA2FF','#12D8FA'], glow: '#1FA2FF' },
-//   { id: 'minitract',  label: 'મીની ટ્રેક્ટર', emoji: '🚛', gradient: ['#f7971e','#ffd200'], glow: '#f7971e' },
-//   { id: 'trolley',    label: 'ટ્રોલી',        emoji: '🚚', gradient: ['#30cfd0','#667eea'], glow: '#30cfd0' },
-//   { id: 'rotavator',  label: 'રોટાવેટર',      emoji: '⚙️', gradient: ['#fc4a1a','#f7b733'], glow: '#fc4a1a' },
-//   { id: 'thresher',   label: 'થ્રેસર',        emoji: '🌾', gradient: ['#834d9b','#d04ed6'], glow: '#834d9b' },
-//   { id: 'sowing',     label: 'ઓરણી',          emoji: '🌱', gradient: ['#25aae1','#04befe'], glow: '#25aae1' },
-//   { id: 'drip',       label: 'ડ્રિપ-ફુવારા', emoji: '💧', gradient: ['#4481eb','#04befe'], glow: '#4481eb' },
-//   { id: 'tools',      label: 'ખેત ઓજાર',      emoji: '🔧', gradient: ['#4286f4','#373B44'], glow: '#4286f4' },
-//   { id: 'chaffcut',   label: 'ચાફ કટર',       emoji: '⚡', gradient: ['#eb3349','#f45c43'], glow: '#eb3349' },
-//   { id: 'cart',       label: 'ગાડુ-રેકડો',   emoji: '🛻', gradient: ['#ee9ca7','#c86dd7'], glow: '#ee9ca7' },
-//   { id: 'twowheeler', label: 'ટુ વ્હીલર',    emoji: '🛵', gradient: ['#6a82fb','#fc5c7d'], glow: '#6a82fb' },
-//   { id: 'fourwheel',  label: 'ફોર વ્હીલ',    emoji: '🚗', gradient: ['#2980B9','#6DD5FA'], glow: '#2980B9' },
-//   { id: 'rickshaw',   label: 'રીક્ષા',        emoji: '🛺', gradient: ['#f2994a','#f2c94c'], glow: '#f2994a' },
-//   { id: 'otherwheel', label: 'અન્ય વાહન',    emoji: '🚌', gradient: ['#606c88','#3f4c6b'], glow: '#606c88' },
-//   { id: 'saneda',     label: 'સનેડા',         emoji: '🚐', gradient: ['#7F00FF','#E100FF'], glow: '#7F00FF' },
-// ];
-
-// // ─── Mock Listings ────────────────────────────────────────────────────────
-// export const LISTINGS_DATA = {
-//   tractor: [
-//     { id: '1', title: 'Mahindra 575 DI Tractor', price: '₹4,50,000', negotiable: true, condition: 'used', year: '2019', location: 'અમદાવાદ', timeAgo: '2 દિવસ', seller: 'રમેશભાઈ', phone: '9876543210', views: 234, image: 'https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?w=600' },
-//     { id: '2', title: 'John Deere 5050D 50HP', price: '₹6,80,000', negotiable: true, condition: 'used', year: '2020', location: 'વડોદરા', timeAgo: '3 દિવસ', seller: 'નિલેશભાઈ', phone: '9000011111', views: 678, image: 'https://images.unsplash.com/photo-1586339949216-35c2747cc36d?w=600' },
-//     { id: '3', title: 'Sonalika DI 60 Tractor', price: '₹5,20,000', negotiable: false, condition: 'used', year: '2018', location: 'રાજકોટ', timeAgo: '1 અઠ.', seller: 'ભરતભાઈ', phone: '9988776655', views: 145, image: 'https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?w=600' },
-//   ],
-//   trolley: [
-//     { id: '4', title: 'Steel Trolley 5 Ton Hydraulic', price: '₹95,000', negotiable: true, condition: 'used', year: '2021', location: 'રાજકોટ', timeAgo: '5 દિવસ', seller: 'ભરતભાઈ', phone: '9988776655', views: 89, image: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600' },
-//     { id: '5', title: 'New Iron Trolley 3 Ton', price: '₹65,000', negotiable: false, condition: 'new', year: '2024', location: 'સુરત', timeAgo: '2 દિવસ', seller: 'સોમાભાઈ', phone: '9123456789', views: 45, image: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600' },
-//   ],
-//   cow: [
-//     { id: '6', title: 'ગીર ગાય - 15 લિટર દૂધ', price: '₹85,000', negotiable: true, condition: 'used', year: '2021', location: 'ભાવનગર', timeAgo: '1 દિવસ', seller: 'ધીરુભાઈ', phone: '9876500000', views: 312, image: 'https://images.unsplash.com/photo-1596733430284-f7437764b1a9?w=600' },
-//     { id: '7', title: 'HF ગાય - 20 લિટર દૂધ', price: '₹1,10,000', negotiable: true, condition: 'used', year: '2020', location: 'આણંદ', timeAgo: '3 દિવસ', seller: 'મનુભાઈ', phone: '9000022222', views: 198, image: 'https://images.unsplash.com/photo-1596733430284-f7437764b1a9?w=600' },
-//   ],
-//   buffalo: [
-//     { id: '8', title: 'મુર્રા ભેંસ - 18 લિટર', price: '₹1,20,000', negotiable: true, condition: 'used', year: '2022', location: 'ગાંધીનગર', timeAgo: '2 દિવસ', seller: 'ઈશ્વરભાઈ', phone: '9876501234', views: 445, image: 'https://images.unsplash.com/photo-1516467508483-a7212febe31a?w=600' },
-//   ],
-//   crop: [
-//     { id: '9', title: 'ઘઉં - 50 ક્વિ. (GW 322)', price: '₹2,400/ક્વિ.', negotiable: true, condition: 'new', year: '2024', location: 'મહેસાણા', timeAgo: '1 દિવસ', seller: 'કાંતિભાઈ', phone: '9876512345', views: 234, image: 'https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?w=600' },
-//     { id: '10', title: 'મગફળી - 100 ક્વિ.', price: '₹5,500/ક્વિ.', negotiable: true, condition: 'new', year: '2024', location: 'જૂનાગઢ', timeAgo: '4 દિવસ', seller: 'રણછોડભાઈ', phone: '9123400000', views: 567, image: 'https://images.unsplash.com/photo-1625246333195-78d9c38ad449?w=600' },
-//   ],
-//   seeds: [
-//     { id: '11', title: 'BT કપાસ બિયારણ Bollgard II', price: '₹950/પેક.', negotiable: false, condition: 'new', year: '2024', location: 'અમદાવાદ', timeAgo: '2 દિવસ', seller: 'AgroStore', phone: '9000099999', views: 890, image: 'https://images.unsplash.com/photo-1464226184884-fa280b87c399?w=600' },
-//   ],
-//   rotavator: [
-//     { id: '12', title: 'Rotavator 7 Feet Brand New', price: '₹1,25,000', negotiable: false, condition: 'new', year: '2024', location: 'સુરત', timeAgo: '1 દિવસ', seller: 'ખેત-સાધન', phone: '9123456789', views: 512, image: 'https://images.unsplash.com/photo-1625246333195-78d9c38ad449?w=600' },
-//   ],
-//   drip: [
-//     { id: '13', title: 'ડ્રિપ Irrigation Kit 1 Acre', price: '₹45,000', negotiable: true, condition: 'new', year: '2024', location: 'રાજકોટ', timeAgo: '5 દિવસ', seller: 'Jain Irrigation', phone: '9876500099', views: 678, image: 'https://images.unsplash.com/photo-1464226184884-fa280b87c399?w=600' },
-//   ],
-// };
-
-// export const getFallback = (label) => [
-//   { id: 'f1', title: `${label} - જાહેરાત 1`, price: '₹50,000', negotiable: true, condition: 'used', year: '2022', location: 'ગુજરાત', timeAgo: '1 દિવસ', seller: 'ખેડૂત ભાઈ', phone: '9876543210', views: 45, image: 'https://images.unsplash.com/photo-1625246333195-78d9c38ad449?w=600' },
-//   { id: 'f2', title: `${label} - જાહેરાત 2`, price: '₹30,000', negotiable: false, condition: 'new', year: '2024', location: 'ગુજરાત', timeAgo: '3 દિવસ', seller: 'ખેડૂત ભાઈ 2', phone: '9999900000', views: 23, image: 'https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?w=600' },
-// ];
-
-// // ─── Category Card — FIXED ────────────────────────────────────────────────
-// const CategoryCard = ({ item, onPress }) => {
-//   const scale = useRef(new Animated.Value(1)).current;
-//   const count = (LISTINGS_DATA[item.id] || getFallback(item.label)).length;
-
-//   return (
-//     <Animated.View style={[CS.cellOuter, { transform: [{ scale }] }]}>
-//       <TouchableOpacity
-//         onPress={() => onPress(item)}
-//         onPressIn={() =>
-//           Animated.spring(scale, { toValue: 0.92, useNativeDriver: true, speed: 60 }).start()
-//         }
-//         onPressOut={() =>
-//           Animated.spring(scale, { toValue: 1, useNativeDriver: true, speed: 25 }).start()
-//         }
-//         activeOpacity={1}
-//         style={CS.cellTouchable}
-//       >
-//         {/* Gradient background */}
-//         <LinearGradient
-//           colors={item.gradient}
-//           style={CS.cellGradient}
-//           start={{ x: 0, y: 0 }}
-//           end={{ x: 1, y: 1 }}
-//         >
-//           {/* Top glass shimmer */}
-//           <View style={CS.shimmer} />
-//           {/* Border ring */}
-//           <View style={CS.borderRing} />
-//           {/* Bottom glow orb */}
-//           <View style={[CS.glowOrb, { backgroundColor: item.glow + '66' }]} />
-
-//           {/* Listing count badge */}
-//           <View style={CS.badge}>
-//             <Text style={CS.badgeText}>{count}</Text>
-//           </View>
-
-//           {/* ── EMOJI ── */}
-//           <Text style={CS.emoji}>{item.emoji}</Text>
-
-//           {/* ── LABEL ── */}
-//           <Text style={CS.labelText} numberOfLines={2}>
-//             {item.label}
-//           </Text>
-//         </LinearGradient>
-//       </TouchableOpacity>
-//     </Animated.View>
-//   );
-// };
-
-// // ─── Main Screen ──────────────────────────────────────────────────────────
-// const MarketplaceCategories = () => {
-//   const navigation = useNavigation();
-//   const [search, setSearch] = useState('');
-//   const scrollY = useRef(new Animated.Value(0)).current;
-
-//   const filtered = CATEGORIES.filter(
-//     c => !search || c.label.includes(search)
-//   );
-
-//   const openCategory = (cat) => {
-//     const listings = LISTINGS_DATA[cat.id] || getFallback(cat.label);
-//     navigation.navigate('MarketplaceListings', { category: cat, listings });
-//   };
-
-//   const totalCount = Object.values(LISTINGS_DATA).flat().length;
-
-//   const headerH = scrollY.interpolate({
-//     inputRange: [0, 80],
-//     outputRange: [200, 128],
-//     extrapolate: 'clamp',
-//   });
-
-//   return (
-//     <View style={CS.root}>
-//       <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
-
-//       {/* ── HEADER ── */}
-//       <Animated.View style={[CS.header, { height: headerH }]}>
-//         <LinearGradient
-//           colors={['#0F0C29', '#302B63', '#24243e']}
-//           style={StyleSheet.absoluteFill}
-//           start={{ x: 0, y: 0 }}
-//           end={{ x: 1, y: 1 }}
-//         />
-//         <View style={CS.orb1} />
-//         <View style={CS.orb2} />
-//         <View style={CS.orb3} />
-
-//         <View style={CS.headerRow}>
-//           <View>
-//             <Text style={CS.headerEye}>🌾 ખેત બજાર</Text>
-//             <Text style={CS.headerTitle}>જાહેરાત</Text>
-//           </View>
-//           <View style={CS.statsBadge}>
-//             <Text style={CS.statsNum}>{totalCount}+</Text>
-//             <Text style={CS.statsLbl}>Listings</Text>
-//           </View>
-//         </View>
-
-//         <View style={CS.searchBox}>
-//           <Text style={{ fontSize: 16 }}>🔍</Text>
-//           <TextInput
-//             style={CS.searchInput}
-//             placeholder="Category શોધો..."
-//             placeholderTextColor="rgba(255,255,255,0.4)"
-//             value={search}
-//             onChangeText={setSearch}
-//             selectionColor="#fff"
-//           />
-//           {search.length > 0 && (
-//             <TouchableOpacity onPress={() => setSearch('')}>
-//               <Text style={{ color: 'rgba(255,255,255,0.5)', fontSize: 16 }}>✕</Text>
-//             </TouchableOpacity>
-//           )}
-//         </View>
-//       </Animated.View>
-
-//       {/* ── SELL BANNER ── */}
-//       <TouchableOpacity
-//         style={CS.sellBanner}
-//         activeOpacity={0.88}
-//         onPress={() => navigation.navigate('AgriMarketplace')}
-//       >
-//         <LinearGradient
-//           colors={['#f7971e', '#ffd200']}
-//           style={CS.sellGrad}
-//           start={{ x: 0, y: 0 }}
-//           end={{ x: 1, y: 0 }}
-//         >
-//           <Text style={CS.sellEmoji}>📢</Text>
-//           <View style={{ flex: 1 }}>
-//             <Text style={CS.sellTitle}>વેચવું છે?</Text>
-//             <Text style={CS.sellSub}>Free જાહેરાત આપો</Text>
-//           </View>
-//           <View style={CS.sellArrowBox}>
-//             <Text style={CS.sellArrow}>→</Text>
-//           </View>
-//         </LinearGradient>
-//       </TouchableOpacity>
-
-//       {/* ── SECTION LABEL ── */}
-//       <View style={CS.sectionRow}>
-//         <Text style={CS.sectionTitle}>Category પસંદ કરો</Text>
-//         <Text style={CS.sectionCount}>{filtered.length} categories</Text>
-//       </View>
-
-//       {/* ── GRID — using ScrollView + manual rows for reliable layout ── */}
-//       <Animated.FlatList
-//         data={filtered}
-//         keyExtractor={i => i.id}
-//         numColumns={COLS}
-//         // columnWrapperStyle controls each row
-//         columnWrapperStyle={CS.row}
-//         contentContainerStyle={CS.gridContent}
-//         showsVerticalScrollIndicator={false}
-//         onScroll={Animated.event(
-//           [{ nativeEvent: { contentOffset: { y: scrollY } } }],
-//           { useNativeDriver: false }
-//         )}
-//         scrollEventThrottle={16}
-//         renderItem={({ item }) => (
-//           <CategoryCard item={item} onPress={openCategory} />
-//         )}
-//         ListFooterComponent={<View style={{ height: 100 }} />}
-//       />
-//     </View>
-//   );
-// };
-
-// // ─── Styles ───────────────────────────────────────────────────────────────
-// const CS = StyleSheet.create({
-//   root: { flex: 1, backgroundColor: '#0D0D1A' },
-
-//   // Header
-//   header: {
-//     overflow: 'hidden',
-//     paddingTop: Platform.OS === 'ios' ? 54 : 42,
-//     paddingHorizontal: 18,
-//     paddingBottom: 14,
-//     zIndex: 10,
-//   },
-//   orb1: { position: 'absolute', width: 180, height: 180, borderRadius: 90, backgroundColor: '#7C3AED44', top: -50, right: -30 },
-//   orb2: { position: 'absolute', width: 100, height: 100, borderRadius: 50, backgroundColor: '#2563EB44', bottom: -10, left: 30 },
-//   orb3: { position: 'absolute', width: 70, height: 70, borderRadius: 35, backgroundColor: '#EC489944', top: 40, left: width * 0.42 },
-
-//   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 14 },
-//   headerEye: { fontSize: 11, color: 'rgba(255,255,255,0.55)', fontWeight: '700', letterSpacing: 1.5, marginBottom: 2 },
-//   headerTitle: { fontSize: 34, fontWeight: '900', color: '#FFF', letterSpacing: -0.5 },
-
-//   statsBadge: {
-//     backgroundColor: 'rgba(255,255,255,0.13)', borderRadius: 16,
-//     paddingHorizontal: 14, paddingVertical: 10, alignItems: 'center',
-//     borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)',
-//   },
-//   statsNum: { fontSize: 20, fontWeight: '900', color: '#FFF' },
-//   statsLbl: { fontSize: 9, color: 'rgba(255,255,255,0.65)', fontWeight: '700', marginTop: 1 },
-
-//   searchBox: {
-//     flexDirection: 'row', alignItems: 'center',
-//     backgroundColor: 'rgba(255,255,255,0.11)',
-//     borderRadius: 16, paddingHorizontal: 14, paddingVertical: 11,
-//     borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)', gap: 10,
-//   },
-//   searchInput: { flex: 1, fontSize: 15, color: '#FFF', fontWeight: '500' },
-
-//   // Sell Banner
-//   sellBanner: {
-//     marginHorizontal: H_PAD, marginTop: 12,
-//     borderRadius: 18, overflow: 'hidden',
-//     shadowColor: '#f7971e', shadowOffset: { width: 0, height: 6 },
-//     shadowOpacity: 0.5, shadowRadius: 14, elevation: 8,
-//   },
-//   sellGrad: { flexDirection: 'row', alignItems: 'center', paddingVertical: 13, paddingHorizontal: 16, gap: 12 },
-//   sellEmoji: { fontSize: 28 },
-//   sellTitle: { fontSize: 16, fontWeight: '900', color: '#1a0800' },
-//   sellSub: { fontSize: 12, color: '#5a3000', fontWeight: '600', marginTop: 1 },
-//   sellArrowBox: { width: 34, height: 34, borderRadius: 17, backgroundColor: 'rgba(0,0,0,0.15)', justifyContent: 'center', alignItems: 'center' },
-//   sellArrow: { fontSize: 20, color: '#1a0800', fontWeight: '900' },
-
-//   // Section
-//   sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: H_PAD, marginTop: 14, marginBottom: 8 },
-//   sectionTitle: { fontSize: 16, fontWeight: '800', color: '#FFF' },
-//   sectionCount: { fontSize: 12, color: 'rgba(255,255,255,0.4)', fontWeight: '600' },
-
-//   // Grid
-//   gridContent: { paddingHorizontal: H_PAD },
-//   row: { flexDirection: 'row', justifyContent: 'flex-start', gap: GAP, marginBottom: GAP },
-
-//   // ── CELL — explicit pixel dimensions (KEY FIX) ──────────────────────────
-//   cellOuter: {
-//     width: CELL_W,
-//     height: CELL_H,
-//   },
-//   cellTouchable: {
-//     width: CELL_W,
-//     height: CELL_H,
-//   },
-//   cellGradient: {
-//     width: CELL_W,
-//     height: CELL_H,
-//     borderRadius: 20,
-//     // center content vertically + horizontally
-//     justifyContent: 'center',
-//     alignItems: 'center',
-//     overflow: 'hidden',
-//     // padding so content doesn't hit badge
-//     paddingTop: 20,
-//     paddingHorizontal: 6,
-//     paddingBottom: 10,
-//   },
-
-//   // Glass layers
-//   shimmer: {
-//     position: 'absolute', top: 0, left: 0, right: 0,
-//     height: '48%',
-//     backgroundColor: 'rgba(255,255,255,0.22)',
-//     borderTopLeftRadius: 20, borderTopRightRadius: 20,
-//   },
-//   borderRing: {
-//     position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
-//     borderRadius: 20, borderWidth: 1.2,
-//     borderColor: 'rgba(255,255,255,0.38)',
-//   },
-//   glowOrb: {
-//     position: 'absolute', width: 65, height: 65, borderRadius: 33,
-//     bottom: -16, right: -16,
-//   },
-
-//   // Badge
-//   badge: {
-//     position: 'absolute', top: 8, right: 8,
-//     backgroundColor: 'rgba(0,0,0,0.4)',
-//     paddingHorizontal: 6, paddingVertical: 2,
-//     borderRadius: 10, borderWidth: 1, borderColor: 'rgba(255,255,255,0.3)',
-//   },
-//   badgeText: { fontSize: 10, color: '#FFF', fontWeight: '800' },
-
-//   // ★ EMOJI — explicitly sized, no flex issues ★
-//   emoji: {
-//     fontSize: 34,
-//     lineHeight: 40,       // force proper height on Android
-//     textAlign: 'center',
-//     marginBottom: 6,
-//     includeFontPadding: false,
-//   },
-
-//   // ★ LABEL — always visible ★
-//   labelText: {
-//     fontSize: 11,
-//     fontWeight: '800',
-//     color: '#FFFFFF',
-//     textAlign: 'center',
-//     lineHeight: 15,
-//     textShadowColor: 'rgba(0,0,0,0.55)',
-//     textShadowOffset: { width: 0, height: 1 },
-//     textShadowRadius: 4,
-//     paddingHorizontal: 2,
-//   },
-// });
-
-// export default MarketplaceCategories;
-// ═══════════════════════════════════════════════════════════════════════════
-//  MarketplaceCategories.jsx  —  PREMIUM E-COMMERCE UI
-//  Kisan Bazaar — Bold, Clear, Farmer-Friendly
-// ═══════════════════════════════════════════════════════════════════════════
-
 import React, { useState, useRef, useEffect } from 'react';
 import {
-  View, Text, TouchableOpacity, StyleSheet,
-  FlatList, Dimensions, TextInput, StatusBar,
-  Animated, Platform, ScrollView,
+  View,
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+  FlatList,
+  Dimensions,
+  StatusBar,
+  Animated,
+  Platform,
+  ScrollView,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
+import Svg, { Path } from 'react-native-svg';
 import { useNavigation } from '@react-navigation/native';
+import { useLanguage } from '../../context/LanguageContext';
 
 const { width } = Dimensions.get('window');
 
-const COLS = 3;
-const H_PAD = 12;
-const GAP = 8;
+const COLS   = 3;
+const H_PAD  = 12;
+const GAP    = 10;
 const CELL_W = Math.floor((width - H_PAD * 2 - GAP * (COLS - 1)) / COLS);
-const CELL_H = CELL_W * 1.15;
+const CELL_H = Math.round(CELL_W * 1.35);
+const TOP_H  = Math.round(CELL_W * 0.74);
+
+const T = {
+  headerBg : '#16053A',
+  headerMid: '#2E1060',
+  saffron  : '#FF7700',
+  gold     : '#FFB800',
+  pageBg   : '#F2F0FB',
+  white    : '#FFFFFF',
+  ink      : '#16053A',
+  inkMid   : '#4A3E72',
+  inkMuted : '#8C86A8',
+  chipBg   : '#ECEAF7',
+  chipBord : '#D8D2EC',
+};
+
 
 export const CATEGORIES = [
-  { id: 'cow',        label: 'ગાય',          emoji: '🐄', color: '#FF6B35', bg: '#FFF1EB', tag: 'પશુ' },
-  { id: 'buffalo',    label: 'ભેંસ',          emoji: '🐃', color: '#6C63FF', bg: '#EFEDFF', tag: 'પશુ' },
-  { id: 'bullock',    label: 'બળદ',           emoji: '🐂', color: '#E91E8C', bg: '#FDEEF7', tag: 'પશુ' },
-  { id: 'horse',      label: 'ઘોડા',          emoji: '🐎', color: '#0096FF', bg: '#E6F5FF', tag: 'પશુ' },
-  { id: 'sheep',      label: 'ઘેટાં-બકરાં',  emoji: '🐑', color: '#00BFA5', bg: '#E0FAF7', tag: 'પશુ' },
-  { id: 'camel',      label: 'ઊંટ',           emoji: '🐪', color: '#FF8F00', bg: '#FFF3E0', tag: 'પશુ' },
-  { id: 'dog',        label: 'કૂતરા',         emoji: '🐕', color: '#7B5EA7', bg: '#F3EEFF', tag: 'પ્રાણી' },
-  { id: 'poultry',    label: 'મરઘાં',         emoji: '🐓', color: '#D4AC0D', bg: '#FEF9E7', tag: 'પ્રાણી' },
-  { id: 'crop',       label: 'ખેત પેદાશ',    emoji: '🌽', color: '#27AE60', bg: '#E8F8F0', tag: 'ખેતી' },
-  { id: 'seeds',      label: 'બિયારણ',        emoji: '🌿', color: '#2ECC71', bg: '#EAFAF1', tag: 'ખેતી' },
-  { id: 'organic',    label: 'ઓર્ગેનિક',     emoji: '🥦', color: '#1E8449', bg: '#E8F8F0', tag: 'ખેતી' },
-  { id: 'nursery',    label: 'નર્સરી',        emoji: '🌺', color: '#E74C3C', bg: '#FDEDEC', tag: 'ખેતી' },
-  { id: 'tractor',    label: 'ટ્રેક્ટર',     emoji: '🚜', color: '#1565C0', bg: '#E3F2FD', tag: 'યંત્ર' },
-  { id: 'minitract',  label: 'મીની ટ્રેક.',   emoji: '🚛', color: '#F57F17', bg: '#FFFDE7', tag: 'યંત્ર' },
-  { id: 'trolley',    label: 'ટ્રોલી',        emoji: '🚚', color: '#00838F', bg: '#E0F7FA', tag: 'યંત્ર' },
-  { id: 'rotavator',  label: 'રોટાવેટર',      emoji: '⚙️', color: '#BF360C', bg: '#FBE9E7', tag: 'યંત્ર' },
-  { id: 'thresher',   label: 'થ્રેસર',        emoji: '🌾', color: '#6A1B9A', bg: '#F3E5F5', tag: 'યંત્ર' },
-  { id: 'sowing',     label: 'ઓરણી',          emoji: '🌱', color: '#0277BD', bg: '#E1F5FE', tag: 'યંત્ર' },
-  { id: 'drip',       label: 'ડ્રિપ',         emoji: '💧', color: '#0288D1', bg: '#E1F5FE', tag: 'સિંચાઈ' },
-  { id: 'tools',      label: 'ઓજાર',          emoji: '🔧', color: '#37474F', bg: '#ECEFF1', tag: 'ઓજાર' },
-  { id: 'chaffcut',   label: 'ચાફ કટર',       emoji: '⚡', color: '#C62828', bg: '#FFEBEE', tag: 'યંત્ર' },
-  { id: 'cart',       label: 'ગાડું',         emoji: '🛻', color: '#AD1457', bg: '#FCE4EC', tag: 'વાહન' },
-  { id: 'twowheeler', label: 'ટુ વ્હીલર',    emoji: '🛵', color: '#4527A0', bg: '#EDE7F6', tag: 'વાહન' },
-  { id: 'fourwheel',  label: 'ફોર વ્હીલ',    emoji: '🚗', color: '#1565C0', bg: '#E3F2FD', tag: 'વાહન' },
-  { id: 'rickshaw',   label: 'રીક્ષા',        emoji: '🛺', color: '#E65100', bg: '#FBE9E7', tag: 'વાહન' },
-  { id: 'otherwheel', label: 'અન્ય વાહન',    emoji: '🚌', color: '#424242', bg: '#F5F5F5', tag: 'વાહન' },
-  { id: 'saneda',     label: 'સનેડા',         emoji: '🚐', color: '#7B1FA2', bg: '#F3E5F5', tag: 'વાહन' },
+  {
+    id: 'cow',        label: 'ગાય',         emoji: '🐄',
+    tag: 'pashu',
+    topBg: '#FF6B2B', tc: '#6B1800',
+    bb: 'rgba(255,107,43,0.13)', ba: '#FF6B2B',
+  },
+  {
+    id: 'buffalo',    label: 'ભેંસ',         emoji: '🐃',
+    tag: 'pashu',
+    topBg: '#7B4DB8', tc: '#2D0B5A',
+    bb: 'rgba(123,77,184,0.13)', ba: '#7B4DB8',
+  },
+  {
+    id: 'bullock',    label: 'બળદ',          emoji: '🐂',
+    tag: 'pashu',
+    topBg: '#E03880', tc: '#5A0025',
+    bb: 'rgba(224,56,128,0.13)', ba: '#E03880',
+  },
+  {
+    id: 'horse',      label: 'ઘોડા',         emoji: '🐎',
+    tag: 'pashu',
+    topBg: '#2070CC', tc: '#062458',
+    bb: 'rgba(32,112,204,0.13)', ba: '#2070CC',
+  },
+  {
+    id: 'sheep',      label: 'ઘેટાં-બકરાં', emoji: '🐑',
+    tag: 'pashu',
+    topBg: '#0AA880', tc: '#024030',
+    bb: 'rgba(10,168,128,0.13)', ba: '#0AA880',
+  },
+  {
+    id: 'camel',      label: 'ઊંટ',          emoji: '🐪',
+    tag: 'pashu',
+    topBg: '#E08800', tc: '#5A2E00',
+    bb: 'rgba(224,136,0,0.13)',  ba: '#E08800',
+  },
+  {
+    id: 'dog',        label: 'કૂતરા',        emoji: '🐕',
+    tag: 'prani',
+    topBg: '#7048D0', tc: '#2A1060',
+    bb: 'rgba(112,72,208,0.13)', ba: '#7048D0',
+  },
+  {
+    id: 'poultry',    label: 'મરઘાં',        emoji: '🐓',
+    tag: 'prani',
+    topBg: '#C08000', tc: '#4A2E00',
+    bb: 'rgba(192,128,0,0.13)',  ba: '#C08000',
+  },
+  {
+    id: 'crop',       label: 'ખેત પેદાશ',   emoji: '🌽',
+    tag: 'kheti',
+    topBg: '#1E9845', tc: '#073A1A',
+    bb: 'rgba(30,152,69,0.13)',  ba: '#1E9845',
+  },
+  {
+    id: 'seeds',      label: 'બિયારણ',       emoji: '🌿',
+    tag: 'kheti',
+    topBg: '#28A832', tc: '#093A0C',
+    bb: 'rgba(40,168,50,0.13)',  ba: '#28A832',
+  },
+  {
+    id: 'organic',    label: 'ઓર્ગેનિક',    emoji: '🥦',
+    tag: 'kheti',
+    topBg: '#147844', tc: '#072E18',
+    bb: 'rgba(20,120,68,0.13)',  ba: '#147844',
+  },
+  {
+    id: 'nursery',    label: 'નર્સરી',       emoji: '🌺',
+    tag: 'kheti',
+    topBg: '#D01838', tc: '#500010',
+    bb: 'rgba(208,24,56,0.13)',  ba: '#D01838',
+  },
+  {
+    id: 'tractor',    label: 'ટ્રેક્ટર',    emoji: '🚜',
+    tag: 'yantra',
+    topBg: '#1B58C0', tc: '#061D4A',
+    bb: 'rgba(27,88,192,0.13)',  ba: '#1B58C0',
+  },
+  {
+    id: 'minitract',  label: 'મીની ટ્રેક.', emoji: '🚛',
+    tag: 'yantra',
+    topBg: '#AA6000', tc: '#3C1E00',
+    bb: 'rgba(170,96,0,0.13)',   ba: '#AA6000',
+  },
+  {
+    id: 'trolley',    label: 'ટ્રોલી',       emoji: '🚚',
+    tag: 'yantra',
+    topBg: '#007A90', tc: '#002830',
+    bb: 'rgba(0,122,144,0.13)',  ba: '#007A90',
+  },
+  {
+    id: 'rotavator',  label: 'રોટાવેટર',    emoji: '⚙️',
+    tag: 'yantra',
+    topBg: '#8A3018', tc: '#3A0C00',
+    bb: 'rgba(138,48,24,0.13)',  ba: '#8A3018',
+  },
+  {
+    id: 'thresher',   label: 'થ્રેસર',       emoji: '🌾',
+    tag: 'yantra',
+    topBg: '#6020A0', tc: '#240A3A',
+    bb: 'rgba(96,32,160,0.13)',  ba: '#6020A0',
+  },
+  {
+    id: 'sowing',     label: 'ઓરણી',         emoji: '🌱',
+    tag: 'yantra',
+    topBg: '#0A6898', tc: '#012435',
+    bb: 'rgba(10,104,152,0.13)', ba: '#0A6898',
+  },
+  {
+    id: 'drip',       label: 'ડ્રિપ',        emoji: '💧',
+    tag: 'sinchai',
+    topBg: '#0882C0', tc: '#012940',
+    bb: 'rgba(8,130,192,0.13)',  ba: '#0882C0',
+  },
+  {
+    id: 'tools',      label: 'ઓજાર',         emoji: '🔧',
+    tag: 'ojar',
+    topBg: '#424E5A', tc: '#101820',
+    bb: 'rgba(66,78,90,0.13)',   ba: '#424E5A',
+  },
+  {
+    id: 'chaffcut',   label: 'ચાફ કટર',      emoji: '⚡',
+    tag: 'yantra',
+    topBg: '#C01028', tc: '#450008',
+    bb: 'rgba(192,16,40,0.13)',  ba: '#C01028',
+  },
+  {
+    id: 'cart',       label: 'ગાડું',        emoji: '🛻',
+    tag: 'vahan',
+    topBg: '#A01052', tc: '#3A0018',
+    bb: 'rgba(160,16,82,0.13)',  ba: '#A01052',
+  },
+  {
+    id: 'twowheeler', label: 'ટુ વ્હીલર',   emoji: '🛵',
+    tag: 'vahan',
+    topBg: '#4020A8', tc: '#150A40',
+    bb: 'rgba(64,32,168,0.13)',  ba: '#4020A8',
+  },
+  {
+    id: 'fourwheel',  label: 'ફોર વ્હીલ',   emoji: '🚗',
+    tag: 'vahan',
+    topBg: '#1248B0', tc: '#061840',
+    bb: 'rgba(18,72,176,0.13)',  ba: '#1248B0',
+  },
+  {
+    id: 'rickshaw',   label: 'રીક્ષા',       emoji: '🛺',
+    tag: 'vahan',
+    topBg: '#CC4010', tc: '#4A1000',
+    bb: 'rgba(204,64,16,0.13)',  ba: '#CC4010',
+  },
+  {
+    id: 'otherwheel', label: 'અન્ય વાહन',   emoji: '🚌',
+    tag: 'vahan',
+    topBg: '#3A4450', tc: '#10151A',
+    bb: 'rgba(58,68,80,0.13)',   ba: '#3A4450',
+  },
+  {
+    id: 'saneda',     label: 'સનેડા',        emoji: '🚐',
+    tag: 'vahan',
+    topBg: '#6820A8', tc: '#230A40',
+    bb: 'rgba(104,32,168,0.13)', ba: '#6820A8',
+  },
 ];
 
 export const LISTINGS_DATA = {
   tractor: [
-    { id: '1', title: 'Mahindra 575 DI Tractor', price: '₹4,50,000', negotiable: true, condition: 'used', year: '2019', location: 'અમદાવાદ', timeAgo: '2 દિવસ', seller: 'રમેશભાઈ', phone: '9876543210', views: 234, image: 'https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?w=600' },
-    { id: '2', title: 'John Deere 5050D 50HP', price: '₹6,80,000', negotiable: true, condition: 'used', year: '2020', location: 'વડોદરા', timeAgo: '3 દિવસ', seller: 'નિલેશભાઈ', phone: '9000011111', views: 678, image: 'https://images.unsplash.com/photo-1586339949216-35c2747cc36d?w=600' },
+    {
+      id: '1', title: 'Mahindra 575 DI Tractor',
+      price: '₹4,50,000', negotiable: true, condition: 'used',
+      year: '2019', location: 'Ahmedabad', timeAgo: '2 days',
+      seller: 'Rameshbhai', phone: '9876543210', views: 234,
+      image: 'https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?w=600',
+    },
+    {
+      id: '2', title: 'John Deere 5050D 50HP',
+      price: '₹6,80,000', negotiable: true, condition: 'used',
+      year: '2020', location: 'Vadodara', timeAgo: '3 days',
+      seller: 'Nileshbhai', phone: '9000011111', views: 678,
+      image: 'https://images.unsplash.com/photo-1586339949216-35c2747cc36d?w=600',
+    },
   ],
   cow: [
-    { id: '6', title: 'ગીર ગાય - 15 લિટર', price: '₹85,000', negotiable: true, condition: 'used', year: '2021', location: 'ભાવનગર', timeAgo: '1 દિવસ', seller: 'ધીરુભાઈ', phone: '9876500000', views: 312, image: 'https://images.unsplash.com/photo-1596733430284-f7437764b1a9?w=600' },
+    {
+      id: '6', title: 'Gir Cow — 15 Ltr',
+      price: '₹85,000', negotiable: true, condition: 'used',
+      year: '2021', location: 'Bhavnagar', timeAgo: '1 day',
+      seller: 'Dhirubhai', phone: '9876500000', views: 312,
+      image: 'https://images.unsplash.com/photo-1596733430284-f7437764b1a9?w=600',
+    },
   ],
   crop: [
-    { id: '9', title: 'ઘઉં - 50 ક્વિ. GW 322', price: '₹2,400/ક્વિ.', negotiable: true, condition: 'new', year: '2024', location: 'મહેસાણા', timeAgo: '1 દિવસ', seller: 'કાંતિભાઈ', phone: '9876512345', views: 234, image: 'https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?w=600' },
-    { id: '10', title: 'મગફળી - 100 ક્વિ.', price: '₹5,500/ક્વિ.', negotiable: true, condition: 'new', year: '2024', location: 'જૂનાગઢ', timeAgo: '4 દિવસ', seller: 'રણછોડભાઈ', phone: '9123400000', views: 567, image: 'https://images.unsplash.com/photo-1625246333195-78d9c38ad449?w=600' },
+    {
+      id: '9', title: 'Wheat 50 Qtl GW 322',
+      price: '₹2,400/Qtl', negotiable: true, condition: 'new',
+      year: '2024', location: 'Mehsana', timeAgo: '1 day',
+      seller: 'Kantibhai', phone: '9876512345', views: 234,
+      image: 'https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?w=600',
+    },
+    {
+      id: '10', title: 'Peanut 100 Qtl',
+      price: '₹5,500/Qtl', negotiable: true, condition: 'new',
+      year: '2024', location: 'Junagadh', timeAgo: '4 days',
+      seller: 'Ranchhod bhai', phone: '9123400000', views: 567,
+      image: 'https://images.unsplash.com/photo-1625246333195-78d9c38ad449?w=600',
+    },
   ],
 };
 
 export const getFallback = (label) => [
-  { id: 'f1', title: `${label} - જાહેરાત 1`, price: '₹50,000', negotiable: true, condition: 'used', year: '2022', location: 'ગુજરાત', timeAgo: '1 દિવસ', seller: 'ખેડૂત ભાઈ', phone: '9876543210', views: 45, image: 'https://images.unsplash.com/photo-1625246333195-78d9c38ad449?w=600' },
+  {
+    id: 'f1', title: `${label} — Ad 1`,
+    price: '₹50,000', negotiable: true, condition: 'used',
+    year: '2022', location: 'Gujarat', timeAgo: '1 day',
+    seller: 'Farmer bhai', phone: '9876543210', views: 45,
+    image: 'https://images.unsplash.com/photo-1625246333195-78d9c38ad449?w=600',
+  },
 ];
 
-const TAGS = ['બધા', 'પશુ', 'ખેતી', 'યંત્ર', 'વાહન', 'ઓજાર', 'સિંચાઈ'];
+const getFilterTabs = (strings) => [
+  { id: 'all',     label: strings?.allCategories ?? 'All',    match: null      },
+  { id: 'pashu',   label: strings?.livestock ?? 'Livestock',   match: 'pashu'   },
+  { id: 'prani',   label: strings?.animals ?? 'Animals',   match: 'prani'   },
+  { id: 'kheti',   label: strings?.crops ?? 'Crops',   match: 'kheti'   },
+  { id: 'yantra',  label: strings?.machinery ?? 'Machinery',  match: 'yantra'  },
+  { id: 'vahan',   label: strings?.vehicles ?? 'Vehicles',   match: 'vahan'   },
+  { id: 'ojar',    label: strings?.tools ?? 'Tools',    match: 'ojar'    },
+  { id: 'sinchai', label: strings?.irrigation ?? 'Irrigation', match: 'sinchai' },
+];
+
+const WaveNotch = () => (
+  <Svg
+    width={CELL_W}
+    height={18}
+    viewBox={`0 0 ${CELL_W} 18`}
+    style={S.notchSvg}
+    preserveAspectRatio="none"
+  >
+    <Path
+      d={`M0 12 Q${CELL_W * 0.25} 2 ${CELL_W * 0.5} 12 Q${CELL_W * 0.75} 22 ${CELL_W} 12 L${CELL_W} 18 L0 18Z`}
+      fill={T.white}
+    />
+  </Svg>
+);
 
 const CategoryCard = ({ item, onPress, index }) => {
-  const scale = useRef(new Animated.Value(1)).current;
-  const fadeAnim = useRef(new Animated.Value(0)).current;
-  const slideAnim = useRef(new Animated.Value(20)).current;
+  const pressScale = useRef(new Animated.Value(1)).current;
+  const fadeIn     = useRef(new Animated.Value(0)).current;
+  const slideUp    = useRef(new Animated.Value(28)).current;
+
   const count = (LISTINGS_DATA[item.id] || getFallback(item.label)).length;
 
   useEffect(() => {
-    const delay = (index % COLS) * 60 + Math.floor(index / COLS) * 80;
+    const col   = index % COLS;
+    const row   = Math.floor(index / COLS);
+    const delay = col * 48 + row * 60;
+
     Animated.parallel([
-      Animated.timing(fadeAnim, { toValue: 1, duration: 400, delay, useNativeDriver: true }),
-      Animated.timing(slideAnim, { toValue: 0, duration: 350, delay, useNativeDriver: true }),
+      Animated.timing(fadeIn,  { toValue: 1, duration: 320, delay, useNativeDriver: true }),
+      Animated.spring(slideUp, { toValue: 0, speed: 18, bounciness: 7, delay, useNativeDriver: true }),
     ]).start();
   }, []);
 
+  const onPressIn = () =>
+    Animated.spring(pressScale, { toValue: 0.89, speed: 120, useNativeDriver: true }).start();
+
+  const onPressOut = () =>
+    Animated.spring(pressScale, { toValue: 1, speed: 18, bounciness: 10, useNativeDriver: true }).start();
+
   return (
-    <Animated.View style={[
-      S.cellOuter,
-      { opacity: fadeAnim, transform: [{ scale }, { translateY: slideAnim }] }
-    ]}>
+    <Animated.View
+      style={[
+        S.cardOuter,
+        {
+          opacity: fadeIn,
+          transform: [{ scale: pressScale }, { translateY: slideUp }],
+        },
+      ]}
+    >
       <TouchableOpacity
         onPress={() => onPress(item)}
-        onPressIn={() => Animated.spring(scale, { toValue: 0.93, useNativeDriver: true, speed: 80 }).start()}
-        onPressOut={() => Animated.spring(scale, { toValue: 1, useNativeDriver: true, speed: 20 }).start()}
+        onPressIn={onPressIn}
+        onPressOut={onPressOut}
         activeOpacity={1}
-        style={S.cellTouch}
       >
-        <View style={[S.card, { borderColor: item.color + '25' }]}>
-          <View style={[S.cardStrip, { backgroundColor: item.color }]} />
+        <View style={S.card}>
 
-          <View style={[S.emojiWrap, { backgroundColor: item.bg }]}>
-            <Text style={S.emoji}>{item.emoji}</Text>
+          <View style={[S.cardTop, { backgroundColor: item.topBg }]}>
+            <Text style={S.cardEmoji}>{item.emoji}</Text>
+            <WaveNotch />
           </View>
 
-          <Text style={S.label} numberOfLines={2}>{item.label}</Text>
+          <View style={S.cardBody}>
+            <Text
+              style={[S.cardLabel, { color: item.tc }]}
+              numberOfLines={2}
+            >
+              {item.label}
+            </Text>
 
-          <View style={[S.countPill, { backgroundColor: item.color + '15', borderColor: item.color + '30' }]}>
-            <View style={[S.countDot, { backgroundColor: item.color }]} />
-            <Text style={[S.countText, { color: item.color }]}>{count}</Text>
+            <View style={[S.countBadge, { backgroundColor: item.bb }]}>
+              <View style={[S.countDot, { backgroundColor: item.ba }]} />
+              <Text style={[S.countNum, { color: item.ba }]}>{count}</Text>
+            </View>
           </View>
+
         </View>
       </TouchableOpacity>
     </Animated.View>
@@ -510,333 +353,530 @@ const CategoryCard = ({ item, onPress, index }) => {
 };
 
 const MarketplaceCategories = () => {
-  const navigation = useNavigation();
-  const [search, setSearch] = useState('');
-  const [activeTag, setActiveTag] = useState('બધા');
+  const navigation  = useNavigation();
+  const { strings } = useLanguage();
+
+  const [activeTab, setActiveTab] = useState('all');
   const scrollY = useRef(new Animated.Value(0)).current;
 
-  const filtered = CATEGORIES.filter(c => {
-    const matchSearch = !search || c.label.includes(search);
-    const matchTag = activeTag === 'બધા' || c.tag === activeTag;
-    return matchSearch && matchTag;
-  });
+  const FILTER_TABS = getFilterTabs(strings);
+
+  const filtered = activeTab === 'all'
+    ? CATEGORIES
+    : CATEGORIES.filter(c => {
+        const tab = FILTER_TABS.find(t => t.id === activeTab);
+        return tab?.match ? c.tag === tab.match : true;
+      });
 
   const openCategory = (cat) => {
     const listings = LISTINGS_DATA[cat.id] || getFallback(cat.label);
     navigation.navigate('MarketplaceListings', { category: cat, listings });
   };
 
-  const totalCount = Object.values(LISTINGS_DATA).flat().length;
+  const totalAds = Object.values(LISTINGS_DATA).flat().length;
 
-  const headerScale = scrollY.interpolate({ inputRange: [-50, 0], outputRange: [1.05, 1], extrapolate: 'clamp' });
-  const headerOpacity = scrollY.interpolate({ inputRange: [0, 100], outputRange: [1, 0.97], extrapolate: 'clamp' });
+  const headerScale = scrollY.interpolate({
+    inputRange: [-60, 0],
+    outputRange: [1.04, 1],
+    extrapolate: 'clamp',
+  });
 
   return (
     <View style={S.root}>
       <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
+      <Animated.View style={{ transform: [{ scale: headerScale }] }}>
+        <View style={S.header}>
+          <View style={S.blobLarge} />
+          <View style={S.blobMidLeft} />
+          <View style={S.blobSmallRight} />
 
-      <Animated.View style={[S.header, { opacity: headerOpacity, transform: [{ scale: headerScale }] }]}>
-        <LinearGradient
-          colors={['#1B4332', '#2D6A4F', '#40916C']}
-          style={StyleSheet.absoluteFill}
-          start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
-        />
-
-        <View style={S.patternOverlay} />
-
-        <View style={S.headerTop}>
-          <View>
-            <View style={S.headerBadge}>
-              <Text style={S.headerBadgeText}>🌾 ગુજરાત</Text>
+          <View style={S.headerRow}>
+            <View style={S.headerLeft}>
+              <View style={S.headerBadge}>
+                <Text style={S.headerBadgeTxt}>🌾  {strings?.marketplaceTitle ?? 'Khedut Bazar'}</Text>
+              </View>
+              <Text style={S.heroTitle}>
+                <Text style={S.heroWhite}>{strings?.market ?? 'Khedut'}{'\n'}</Text>
+                <Text style={S.heroOrange}>{strings?.market_price ?? 'Bazar'}</Text>
+              </Text>
+              <Text style={S.heroSub}>{strings?.marketplaceSubtitle ?? 'Kheti • Pashu • Yantra • Vahan'}</Text>
             </View>
-            <Text style={S.headerTitle}>કિસાન{'\n'}બજાર</Text>
+            <View style={S.statsBox}>
+              <Text style={S.statsEmoji}>📢</Text>
+              <Text style={S.statsNum}>{totalAds}+</Text>
+              <Text style={S.statsLabel}>{strings?.advertisement ?? 'Advertisement'}</Text>
+            </View>
           </View>
 
-          <View style={S.statsCard}>
-            <Text style={S.statsEmoji}>📢</Text>
-            <Text style={S.statsNum}>{totalCount}+</Text>
-            <Text style={S.statsLabel}>જાહેરાત</Text>
-          </View>
-        </View>
-
-        <View style={S.searchWrap}>
-          <View style={S.searchInner}>
-            <Text style={S.searchIcon}>🔍</Text>
-            <TextInput
-              style={S.searchInput}
-              placeholder="ગાય, ટ્રેક્ટર, ઘઉં..."
-              placeholderTextColor="rgba(255,255,255,0.5)"
-              value={search}
-              onChangeText={setSearch}
-              selectionColor="#fff"
-            />
-            {search.length > 0 && (
-              <TouchableOpacity onPress={() => setSearch('')} style={S.clearBtn}>
-                <Text style={S.clearText}>✕</Text>
-              </TouchableOpacity>
-            )}
+          <View style={S.pillRow}>
+            <View style={S.pillDark}>
+              <Text style={S.pillDarkTxt}>📍  {strings?.location ?? 'Junagadh, Gujarat'}</Text>
+            </View>
+            <View style={S.pillWarm}>
+              <Text style={S.pillWarmTxt}>🔥  {strings?.todayRates ?? 'Today\'s Rates'}</Text>
+            </View>
           </View>
         </View>
       </Animated.View>
 
+     
       <TouchableOpacity
-        style={S.sellBanner}
-        activeOpacity={0.9}
-        onPress={() => navigation.navigate('AgriMarketplace')}
+        style={S.sellWrap}
+        activeOpacity={0.88}
+        onPress={() => navigation.navigate('AddAgriMarketplace')}
       >
         <LinearGradient
-          colors={['#FF8008', '#FFC837']}
+          colors={['#FF7700', '#FFB000']}
           style={S.sellGrad}
-          start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 0 }}
         >
-          <View style={S.sellLeft}>
-            <Text style={S.sellTitle}>📢 વેચવું છે?</Text>
-            <Text style={S.sellSub}>Free જાહેરાત આપો — 2 મિનિટ</Text>
+          <View style={S.sellIconBox}>
+            <Text style={{ fontSize: 20 }}>📢</Text>
           </View>
-          <View style={S.sellArrow}>
-            <Text style={S.sellArrowText}>→</Text>
+          <View style={S.sellTextBox}>
+            <Text style={S.sellTitle}>{strings?.sellNow }</Text>
+            <Text style={S.sellSub}>{strings?.postFreeAd}</Text>
+          </View>
+          <View style={S.sellCta}>
+            <Text style={S.sellCtaTxt}>Post  ›</Text>
           </View>
         </LinearGradient>
       </TouchableOpacity>
 
+      
       <View style={S.filterWrap}>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={S.filterScroll}
+          bounces={false}
         >
-          {TAGS.map(tag => (
-            <TouchableOpacity
-              key={tag}
-              style={[S.filterTab, activeTag === tag && S.filterTabActive]}
-              onPress={() => setActiveTag(tag)}
-              activeOpacity={0.8}
-            >
-              <Text style={[S.filterTabText, activeTag === tag && S.filterTabTextActive]}>
-                {tag}
-              </Text>
-            </TouchableOpacity>
-          ))}
+          {FILTER_TABS.map((tab) => {
+            const active = activeTab === tab.id;
+            return (
+              <TouchableOpacity
+                key={tab.id}
+                style={[S.chip, active && S.chipActive]}
+                onPress={() => setActiveTab(tab.id)}
+                activeOpacity={0.75}
+              >
+                <Text style={[S.chipTxt, active && S.chipTxtActive]}>
+                  {tab.label}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
         </ScrollView>
       </View>
-
-      <View style={S.sectionHeader}>
-        <Text style={S.sectionTitle}>Category પસંદ કરો</Text>
-        <View style={S.sectionBadge}>
-          <Text style={S.sectionCount}>{filtered.length}</Text>
+      <View style={S.secRow}>
+        <Text style={S.secLabel}>
+          {strings?.selectCategory}
+        </Text>
+        <View style={S.secCountPill}>
+          <Text style={S.secCountTxt}>{filtered.length}</Text>
         </View>
       </View>
 
       <Animated.FlatList
         data={filtered}
-        keyExtractor={i => i.id}
+        keyExtractor={(item) => item.id}
         numColumns={COLS}
-        columnWrapperStyle={S.row}
-        contentContainerStyle={S.grid}
+        columnWrapperStyle={S.gridRow}
+        contentContainerStyle={S.gridPad}
         showsVerticalScrollIndicator={false}
         onScroll={Animated.event(
           [{ nativeEvent: { contentOffset: { y: scrollY } } }],
-          { useNativeDriver: false }
+          { useNativeDriver: false },
         )}
         scrollEventThrottle={16}
         renderItem={({ item, index }) => (
           <CategoryCard item={item} onPress={openCategory} index={index} />
         )}
         ListEmptyComponent={
-          <View style={S.empty}>
-            <Text style={S.emptyEmoji}>🔍</Text>
-            <Text style={S.emptyText}>કોઈ category મળી નથી</Text>
+          <View style={S.emptyBox}>
+            <Text style={S.emptyIco}>🌾</Text>
+            <Text style={S.emptyTitle}>{strings?.noCategoriesFound}</Text>
+            <Text style={S.emptyHint}>{strings?.tryDifferentSearch}</Text>
           </View>
         }
-        ListFooterComponent={<View style={{ height: 110 }} />}
+        ListFooterComponent={<View style={{ height: 120 }} />}
       />
     </View>
   );
 };
 
 const S = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#F4F6F0' },
 
+  // Root
+  root: {
+    flex: 1,
+    backgroundColor: T.pageBg,
+  },
+
+  // ── Header ─────────────────────────────────────────────────────────────────
   header: {
-    paddingTop: Platform.OS === 'ios' ? 54 : 40,
-    paddingHorizontal: 20,
-    paddingBottom: 18,
-    overflow: 'hidden',
-    zIndex: 10,
-    shadowColor: '#1B4332',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.35,
-    shadowRadius: 12,
-    elevation: 10,
+    backgroundColor:   T.headerBg,
+    paddingTop:        Platform.OS === 'ios' ? 58 : 44,
+    paddingHorizontal: 18,
+    paddingBottom:     18,
+    overflow:          'hidden',
+    shadowColor:       '#0A0520',
+    shadowOffset:      { width: 0, height: 10 },
+    shadowOpacity:     0.45,
+    shadowRadius:      18,
+    elevation:         16,
   },
-  patternOverlay: {
-    position: 'absolute', top: 0, right: 0, bottom: 0, left: 0,
-    opacity: 0.06,
+  blobLarge: {
+    position:     'absolute',
+    width:         220,
+    height:        220,
+    borderRadius:  110,
+    backgroundColor: T.headerMid,
+    top:   -80,
+    right: -60,
+    opacity: 0.7,
   },
-  headerTop: {
-    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start',
-    marginBottom: 16,
+  blobMidLeft: {
+    position:     'absolute',
+    width:         140,
+    height:        140,
+    borderRadius:  70,
+    backgroundColor: T.saffron,
+    bottom: -60,
+    left:   -30,
+    opacity: 0.12,
+  },
+  blobSmallRight: {
+    position:     'absolute',
+    width:         90,
+    height:        90,
+    borderRadius:  45,
+    backgroundColor: T.gold,
+    bottom: -20,
+    right:  30,
+    opacity: 0.09,
+  },
+
+  headerRow: {
+    flexDirection:  'row',
+    justifyContent: 'space-between',
+    alignItems:     'flex-start',
+    marginBottom:   14,
+    zIndex:         2,
+  },
+  headerLeft: {
+    flex:        1,
+    marginRight: 14,
   },
   headerBadge: {
-    backgroundColor: 'rgba(255,255,255,0.18)',
-    borderRadius: 20, paddingHorizontal: 10, paddingVertical: 4,
-    marginBottom: 6, alignSelf: 'flex-start',
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.25)',
+    alignSelf:         'flex-start',
+    backgroundColor:   'rgba(255,184,0,0.14)',
+    borderRadius:      20,
+    borderWidth:       1,
+    borderColor:       'rgba(255,184,0,0.28)',
+    paddingHorizontal: 10,
+    paddingVertical:   3,
+    marginBottom:      8,
   },
-  headerBadgeText: { fontSize: 11, color: 'rgba(255,255,255,0.9)', fontWeight: '700', letterSpacing: 0.8 },
-  headerTitle: {
-    fontSize: 36, fontWeight: '900', color: '#FFFFFF',
-    lineHeight: 40, letterSpacing: -0.5,
+  headerBadgeTxt: {
+    fontSize:    10,
+    fontWeight:  '700',
+    color:       T.gold,
+    letterSpacing: 0.6,
   },
-  statsCard: {
-    backgroundColor: 'rgba(255,255,255,0.15)',
-    borderRadius: 20, padding: 14, alignItems: 'center',
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.25)',
-    minWidth: 80,
+  heroTitle: {
+    fontSize:  30,
+    lineHeight: 34,
   },
-  statsEmoji: { fontSize: 22, marginBottom: 4 },
-  statsNum: { fontSize: 22, fontWeight: '900', color: '#FFF' },
-  statsLabel: { fontSize: 10, color: 'rgba(255,255,255,0.75)', fontWeight: '700', marginTop: 2 },
+  heroWhite: {
+    fontWeight:    '900',
+    color:         T.white,
+    letterSpacing: -1,
+  },
+  heroOrange: {
+    fontWeight:    '900',
+    color:         T.saffron,
+    letterSpacing: -1,
+  },
+  heroSub: {
+    fontSize:    10.5,
+    fontWeight:  '700',
+    color:       'rgba(255,255,255,0.38)',
+    marginTop:   5,
+    letterSpacing: 0.4,
+  },
 
-  // Search
-  searchWrap: {},
-  searchInner: {
-    flexDirection: 'row', alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.18)',
-    borderRadius: 16, paddingHorizontal: 14, paddingVertical: 12,
-    borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.3)',
-    gap: 10,
+  // Stats box
+  statsBox: {
+    backgroundColor:   'rgba(255,255,255,0.08)',
+    borderRadius:      18,
+    borderWidth:       1,
+    borderColor:       'rgba(255,255,255,0.13)',
+    paddingHorizontal: 14,
+    paddingVertical:   12,
+    alignItems:        'center',
+    minWidth:          76,
   },
-  searchIcon: { fontSize: 16 },
-  searchInput: { flex: 1, fontSize: 16, color: '#FFF', fontWeight: '500' },
-  clearBtn: {
-    width: 28, height: 28, borderRadius: 14,
-    backgroundColor: 'rgba(255,255,255,0.2)',
-    justifyContent: 'center', alignItems: 'center',
+  statsEmoji: { fontSize: 18, marginBottom: 3 },
+  statsNum: {
+    fontSize:   22,
+    fontWeight: '900',
+    color:      T.saffron,
+    lineHeight: 24,
   },
-  clearText: { 
-    color: '#fff',
-     fontSize: 13,
-      fontWeight: '700'
-     },
+  statsLabel: {
+    fontSize:   9,
+    fontWeight: '700',
+    color:      'rgba(255,255,255,0.45)',
+    marginTop:  3,
+    letterSpacing: 0.4,
+  },
 
-  sellBanner: {
-    marginHorizontal: 14, marginTop: 12,
-    borderRadius: 16, overflow: 'hidden',
-    shadowColor: '#FF8008',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.35, shadowRadius: 10, elevation: 6,
+  // Info pills
+  pillRow: {
+    flexDirection: 'row',
+    gap:           8,
+    zIndex:        2,
+  },
+  pillDark: {
+    flex:             1,
+    alignItems:       'center',
+    justifyContent:   'center',
+    backgroundColor:  'rgba(255,255,255,0.08)',
+    borderRadius:     20,
+    borderWidth:      1,
+    borderColor:      'rgba(255,255,255,0.14)',
+    paddingVertical:  7,
+  },
+  pillWarm: {
+    flex:             1,
+    alignItems:       'center',
+    justifyContent:   'center',
+    backgroundColor:  'rgba(255,119,0,0.18)',
+    borderRadius:     20,
+    borderWidth:      1,
+    borderColor:      'rgba(255,119,0,0.35)',
+    paddingVertical:  7,
+  },
+  pillDarkTxt: {
+    fontSize:   10.5,
+    fontWeight: '700',
+    color:      'rgba(255,255,255,0.72)',
+  },
+  pillWarmTxt: {
+    fontSize:   10.5,
+    fontWeight: '700',
+    color:      '#FFAA66',
+  },
+
+  // ── Sell Banner ─────────────────────────────────────────────────────────────
+  sellWrap: {
+    marginHorizontal: 12,
+    marginTop:        12,
+    borderRadius:     18,
+    overflow:         'hidden',
+    shadowColor:      T.saffron,
+    shadowOffset:     { width: 0, height: 6 },
+    shadowOpacity:    0.28,
+    shadowRadius:     14,
+    elevation:        8,
   },
   sellGrad: {
-    flexDirection: 'row', alignItems: 'center',
-    paddingVertical: 14, paddingHorizontal: 18,
+    flexDirection:    'row',
+    alignItems:       'center',
+    paddingVertical:  12,
+    paddingHorizontal: 14,
+    gap:              12,
   },
-  sellLeft: { flex: 1 },
-  sellTitle: { fontSize: 16, fontWeight: '900', color: '#1a0800' },
-  sellSub: { fontSize: 12, color: 'rgba(26,8,0,0.65)', fontWeight: '600', marginTop: 2 },
-  sellArrow: {
-    width: 36, height: 36, borderRadius: 18,
-    backgroundColor: 'rgba(0,0,0,0.12)',
-    justifyContent: 'center', alignItems: 'center',
+  sellIconBox: {
+    width:           40,
+    height:          40,
+    borderRadius:    12,
+    backgroundColor: 'rgba(40,10,0,0.13)',
+    justifyContent:  'center',
+    alignItems:      'center',
   },
-  sellArrowText: { fontSize: 20, color: '#1a0800', fontWeight: '900' },
+  sellTextBox: { flex: 1 },
+  sellTitle: {
+    fontSize:      14,
+    fontWeight:    '900',
+    color:         '#1C0500',
+    letterSpacing: -0.2,
+  },
+  sellSub: {
+    fontSize:   10.5,
+    fontWeight: '700',
+    color:      'rgba(28,5,0,0.55)',
+    marginTop:  1,
+  },
+  sellCta: {
+    backgroundColor:   'rgba(28,5,0,0.13)',
+    borderRadius:      11,
+    paddingHorizontal: 12,
+    paddingVertical:   7,
+  },
+  sellCtaTxt: {
+    fontSize:   11.5,
+    fontWeight: '900',
+    color:      '#1C0500',
+  },
 
-  // Filter Tabs
-  filterWrap: { marginTop: 12 },
-  filterScroll: { paddingHorizontal: 14, gap: 8 },
-  filterTab: {
-    paddingHorizontal: 16, paddingVertical: 8,
-    backgroundColor: '#FFF',
-    borderRadius: 20,
-    borderWidth: 1.5, borderColor: '#E0E0E0',
-    shadowColor: '#000', shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.06, shadowRadius: 4, elevation: 2,
+  filterWrap: { marginTop: 14 },
+  filterScroll: {
+    paddingHorizontal: 12,
+    paddingRight:      18,
+    gap:               7,
   },
-  filterTabActive: {
-    backgroundColor: '#1B4332',
-    borderColor: '#1B4332',
+  chip: {
+    paddingHorizontal: 14,
+    paddingVertical:    7,
+    borderRadius:      20,
+    backgroundColor:   T.chipBg,
+    borderWidth:       1.5,
+    borderColor:       T.chipBord,
   },
-  filterTabText: { fontSize: 13, color: '#555', fontWeight: '700' },
-  filterTabTextActive: { color: '#FFF' },
-
-  // Section Header
-  sectionHeader: {
-    flexDirection: 'row', alignItems: 'center', gap: 8,
-    paddingHorizontal: 14, marginTop: 14, marginBottom: 10,
+  chipActive: {
+    backgroundColor: T.headerBg,
+    borderColor:     T.headerBg,
+    shadowColor:     T.headerBg,
+    shadowOffset:    { width: 0, height: 3 },
+    shadowOpacity:   0.3,
+    shadowRadius:    8,
+    elevation:       5,
   },
-  sectionTitle: { fontSize: 15, fontWeight: '800', color: '#1a2e1a' },
-  sectionBadge: {
-    backgroundColor: '#1B4332', borderRadius: 10,
-    paddingHorizontal: 8, paddingVertical: 2,
-  },
-  sectionCount: { fontSize: 11, color: '#FFF', fontWeight: '800' },
-
-  // Grid
-  grid: { paddingHorizontal: H_PAD },
-  row: { flexDirection: 'row', gap: GAP, marginBottom: GAP },
-
-  // Card
-  cellOuter: { width: CELL_W },
-  cellTouch: { width: CELL_W },
-  card: {
-    width: CELL_W,
-    height: CELL_H,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 18,
-    overflow: 'hidden',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 6,
-    paddingBottom: 8,
-    paddingTop: 6,
-    borderWidth: 1.5,
-    // shadow
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.08,
-    shadowRadius: 8,
-    elevation: 4,
-  },
-  cardStrip: {
-    position: 'absolute', top: 0, left: 0, right: 0,
-    height: 4, borderTopLeftRadius: 18, borderTopRightRadius: 18,
-  },
-  emojiWrap: {
-    width: CELL_W * 0.52,
-    height: CELL_W * 0.52,
-    borderRadius: CELL_W * 0.26,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginTop: 10,
-    marginBottom: 6,
-  },
-  emoji: {
-    fontSize: CELL_W * 0.3,
-    textAlign: 'center',
-    includeFontPadding: false,
-    lineHeight: CELL_W * 0.38,
-  },
-  label: {
-    fontSize: CELL_W < 100 ? 11 : 12,
+  chipTxt: {
+    fontSize:   11.5,
     fontWeight: '800',
-    color: '#1a2e1a',
-    textAlign: 'center',
-    lineHeight: 16,
-    marginBottom: 6,
-    paddingHorizontal: 2,
+    color:      T.inkMid,
   },
-  countPill: {
-    flexDirection: 'row', alignItems: 'center', gap: 4,
-    paddingHorizontal: 8, paddingVertical: 3,
-    borderRadius: 10, borderWidth: 1,
+  chipTxtActive: {
+    color: T.white,
   },
-  countDot: { width: 5, height: 5, borderRadius: 3 },
-  countText: { fontSize: 10, fontWeight: '800' },
 
-  // Empty
-  empty: { alignItems: 'center', paddingVertical: 60 },
-  emptyEmoji: { fontSize: 48, marginBottom: 12 },
-  emptyText: { fontSize: 16, color: '#666', fontWeight: '600' },
+  // ── Section Row ──────────────────────────────────────────────────────────────
+  secRow: {
+    flexDirection:    'row',
+    alignItems:       'center',
+    justifyContent:   'space-between',
+    paddingHorizontal: 14,
+    marginTop:        14,
+    marginBottom:     10,
+  },
+  secLabel: {
+    fontSize:   13.5,
+    fontWeight: '800',
+    color:      T.ink,
+  },
+  secCountPill: {
+    backgroundColor:   T.saffron,
+    borderRadius:      9,
+    paddingHorizontal: 8,
+    paddingVertical:   2,
+  },
+  secCountTxt: {
+    fontSize:   10.5,
+    fontWeight: '900',
+    color:      T.white,
+  },
+
+  // ── Grid ──────────────────────────────────────────────────────────────────────
+  gridPad: {
+    paddingHorizontal: H_PAD,
+  },
+  gridRow: {
+    flexDirection:  'row',
+    gap:            GAP,
+    marginBottom:   GAP,
+    justifyContent: 'flex-start',
+  },
+
+  // ── Card ──────────────────────────────────────────────────────────────────────
+  cardOuter: {
+    width: CELL_W,
+  },
+  card: {
+    width:         CELL_W,
+    height:        CELL_H,
+    borderRadius:  20,
+    overflow:      'hidden',
+    backgroundColor: T.white,
+    shadowColor:   '#000',
+    shadowOffset:  { width: 0, height: 4 },
+    shadowOpacity: 0.08,
+    shadowRadius:  10,
+    elevation:     5,
+  },
+  cardTop: {
+    height:         TOP_H,
+    alignItems:     'center',
+    justifyContent: 'center',
+    overflow:       'hidden',
+  },
+  cardEmoji: {
+    fontSize:  Math.round(CELL_W * 0.34),
+    textAlign: 'center',
+    zIndex:    2,
+  },
+  notchSvg: {
+    position: 'absolute',
+    bottom:   0,
+    left:     0,
+    right:    0,
+  },
+  cardBody: {
+    flex:           1,
+    alignItems:     'center',
+    justifyContent: 'center',
+    paddingHorizontal: 5,
+    gap:            5,
+    paddingBottom:  4,
+  },
+  cardLabel: {
+    fontSize:   CELL_W < 100 ? 10 : 11.5,
+    fontWeight: '800',
+    textAlign:  'center',
+    lineHeight: 15,
+  },
+  countBadge: {
+    flexDirection:    'row',
+    alignItems:       'center',
+    gap:              3,
+    borderRadius:     8,
+    paddingHorizontal: 7,
+    paddingVertical:   2,
+  },
+  countDot: {
+    width:        4,
+    height:       4,
+    borderRadius: 2,
+  },
+  countNum: {
+    fontSize:   9,
+    fontWeight: '900',
+  },
+
+  // ── Empty state ───────────────────────────────────────────────────────────────
+  emptyBox: {
+    alignItems:    'center',
+    paddingTop:    60,
+    paddingBottom: 40,
+  },
+  emptyIco: {
+    fontSize:     54,
+    marginBottom: 14,
+  },
+  emptyTitle: {
+    fontSize:     17,
+    fontWeight:   '700',
+    color:        T.inkMid,
+    marginBottom: 6,
+  },
+  emptyHint: {
+    fontSize:   13,
+    fontWeight: '500',
+    color:      T.inkMuted,
+  },
 });
 
 export default MarketplaceCategories;

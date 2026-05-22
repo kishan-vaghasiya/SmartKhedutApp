@@ -19,14 +19,10 @@ import { useNavigation } from '@react-navigation/native';
 
 const { width } = Dimensions.get('window');
 
-// ─── FREE API CONFIG ────────────────────────────────────────────────
-// NewsData.io — Free plan: 200 req/day, 10 results/page
-// Sign up at: https://newsdata.io → get your free API key
-const NEWSDATA_API_KEY = 'pub_40aac313ed894fa39b842f669b34dd08'; // <-- Replace this
+const NEWSDATA_API_KEY = 'pub_40aac313ed894fa39b842f669b34dd08'; 
 
-// GNews.io — Backup free API: 100 req/day
-// Sign up at: https://gnews.io → get your free API key
-const GNEWS_API_KEY = '460c6c9ec3070a8e04720346701d3faa'; // <-- Replace this (backup)
+
+const GNEWS_API_KEY = '460c6c9ec3070a8e04720346701d3faa'; 
 
 // ─── CATEGORY CONFIG ─────────────────────────────────────────────────
 const categories = [
