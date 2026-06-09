@@ -13,46 +13,9 @@ import {
 import { LinearGradient } from 'react-native-linear-gradient';
 import { useNavigation } from '@react-navigation/native';
 import { scale, verticalScale, moderateScale } from '../../utils/Scalling';
+import { useLanguage } from '../../context/LanguageContext';
 
-const faqItems = [
-  {
-    question: 'How do I use the SmartKhedut app?',
-    answer:
-      'પ્રથમ Profile section માં જઈ તમારી ખેત માહિતી ભરો. ત્યારબાદ Mandi Rates, Hava-Man, અને Khet Sevao explore કરી શકો.',
-  },
-  {
-    question: 'Mandi Rates ક્યાં જોવા મળે?',
-    answer:
-      "Home Screen પર 'Bhav Mahiti' section માં આજના તાજા mandi rates જોઈ શકો. Rates દરરોજ સવારે update થાય છે.",
-  },
-  {
-    question: 'App ની ભાષા કઈ ભાષામાં બદલાય?',
-    answer:
-      'Settings > Language માં જઈ ગુજરાતી, Hindi, અથવા English select કરી શકો છો.',
-  },
-  {
-    question: 'Notification ક્યારે આવે?',
-    answer:
-      'Mandi rate update, hava-man alert, સરકારી yojana ની જાણ, અને ખેતી ટિપ્સ માટે notification Settings માં ON કરો.',
-  },
-  {
-    question: 'Password ભૂલ્યા હોય તો?', 
-    answer:
-      "Login screen પર 'Forgot Password' ક્લિક કરો. Registered mobile number પર OTP આવશે, ત્યારબાદ નવો password set કરો.",
-  },
-  {
-    question: 'Support team ને contact કેવી રીતે કરવો?',
-    answer:
-      'Contact Us screen પર message મોકલો, phone call કરો, અથવા WhatsApp chatbot નો ઉપયોગ કરો. સોમ–શનિ ૯ AM–૬ PM ઉપલબ્ધ.',
-  },
-];
-
-const quickItems = [
-  { icon: '🌾', title: 'Mandi Rates', desc: 'તાજા ભાવ જોવા', bg: '#E8F5D6', nav: 'MandiRates' },
-  { icon: '☀️', title: 'Hava-Man', desc: 'હવામાન અહેવાલ', bg: '#FFF4D6', nav: 'Weather' },
-  { icon: '💊', title: 'Keet Niyantran', desc: 'જીવાત સલાહ', bg: '#DCEEFb', nav: 'Pest' },
-  { icon: '📋', title: 'Profile Setup', desc: 'ખાતું ગોઠવો', bg: '#FCE8F1', nav: 'Profile' },
-];
+// localized FAQ and quick items will be created inside the component
 
 const FAQItem = ({ item }) => {
   const [open, setOpen] = useState(false);
@@ -93,6 +56,22 @@ const FAQItem = ({ item }) => {
 const HelpCenter = () => {
   const navigation = useNavigation();
   const [search, setSearch] = useState('');
+  const { strings } = useLanguage();
+  const faqItems = [
+    { question: strings.faq_q1_question || 'How do I use the SmartKhedut app?', answer: strings.faq_q1_answer || 'First fill your farm details in Profile. Then explore Mandi Rates, Weather, and Farm Services.' },
+    { question: strings.faq_q2_question || 'Where can I see Mandi Rates?', answer: strings.faq_q2_answer || 'On the Home screen under "Mandi Prices". Rates are updated daily.' },
+    { question: strings.faq_q3_question || 'How do I change the app language?', answer: strings.faq_q3_answer || 'Go to Settings > Language and select Gujarati, Hindi, or English.' },
+    { question: strings.faq_q4_question || 'When do notifications arrive?', answer: strings.faq_q4_answer || 'Enable notifications for mandi updates, weather alerts, government schemes, and crop tips in the Settings.' },
+    { question: strings.faq_q5_question || 'What if I forget my password?', answer: strings.faq_q5_answer || "Tap Forgot Password on Login, enter registered mobile number, verify OTP and set a new password." },
+    { question: strings.faq_q6_question || 'How can I contact support?', answer: strings.faq_q6_answer || 'Use Contact Us to send a message, call, or WhatsApp. Available Mon–Sat, 9 AM–6 PM.' },
+  ];
+
+  const quickItems = [
+    { icon: '🌾', title: strings.quick_mandi_title || strings.mandiprice || 'Mandi Rates', desc: strings.quick_mandi_desc || 'View latest rates', bg: '#E8F5D6', nav: 'MandiRates' },
+    { icon: '☀️', title: strings.quick_weather_title || strings.weather || 'Weather', desc: strings.quick_weather_desc || 'View weather updates', bg: '#FFF4D6', nav: 'Weather' },
+    { icon: '💊', title: strings.quick_pest_title || 'Pest Control', desc: strings.quick_pest_desc || 'Crop protection tips', bg: '#DCEEFb', nav: 'Pest' },
+    { icon: '📋', title: strings.quick_profile_title || strings.profile || 'Profile Setup', desc: strings.quick_profile_desc || 'Set up your farm profile', bg: '#FCE8F1', nav: 'Profile' },
+  ];
   
   const filtered = search.trim()
     ? faqItems.filter(
@@ -119,15 +98,13 @@ const HelpCenter = () => {
         <View style={styles.badgeRow}>
           <View style={styles.badge}>
             <View style={styles.badgeDot} />
-            <Text style={styles.badgeText}>ONLINE SUPPORT</Text>
+            <Text style={styles.badgeText}>{strings.online_support_badge || 'ONLINE SUPPORT'}</Text>
           </View>
         </View>
 
-        <Text style={styles.appName}>SmartKhedut</Text>
-        <Text style={styles.heroTitle}>Help Center</Text>
-        <Text style={styles.heroSub}>
-          તમારા ખેતી સંબંધિત પ્રશ્નોના ઉત્તર{'\n'}અહીં મળી જશે
-        </Text>
+          <Text style={styles.appName}>SmartKhedut</Text>
+          <Text style={styles.heroTitle}>{strings.helpCenter || 'Help Center'}</Text>
+          <Text style={styles.heroSub}>{strings.helpCenter_sub || 'Get answers to your farming questions here'}</Text>
       </LinearGradient>
 
       {/* <View style={styles.searchWrap}>
@@ -153,7 +130,7 @@ const HelpCenter = () => {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        <Text style={styles.sectionLabel}>Quick Help</Text>
+        <Text style={styles.sectionLabel}>{strings.quick_help_label || 'Quick Help'}</Text>
         <View style={styles.quickGrid}>
           {quickItems.map((item, i) => (
             <TouchableOpacity
@@ -171,9 +148,9 @@ const HelpCenter = () => {
           ))} 
         </View>
 
-        <Text style={styles.sectionLabel}>વારંવાર પૂછાતા પ્રશ્નો (FAQ)</Text>
+        <Text style={styles.sectionLabel}>{strings.faq_label || 'Frequently Asked Questions (FAQ)'}</Text>
         {filtered.length === 0 ? (
-          <Text style={styles.noResult}>કોઈ પ્રશ્ન મળ્યો નહીં</Text>
+          <Text style={styles.noResult}>{strings.no_question_found || 'No questions found'}</Text>
         ) : (
           filtered.map((item, i) => <FAQItem key={i} item={item} />)
         )}
@@ -185,8 +162,8 @@ const HelpCenter = () => {
           onPress={() => navigation.navigate('Contact')}
         >
           <View>
-            <Text style={styles.contactTitle}>Contact Us</Text>
-            <Text style={styles.contactSub}>સોમ–શનિ, સવારે ૯ – સાંજે ૬</Text>
+            <Text style={styles.contactTitle}>{strings.contact_banner_title || strings.contactUs || 'Contact Us'}</Text>
+            <Text style={styles.contactSub}>{strings.contact_banner_sub || strings.supportTiming || 'Mon–Sat, 9 AM – 6 PM'}</Text>
           </View>
           <View style={styles.contactArrow}>
             <Text style={styles.contactArrowText}>→</Text>
@@ -203,8 +180,8 @@ const HelpCenter = () => {
               <Text style={styles.actionEmoji}>⭐</Text>
             </View>
             <View>
-              <Text style={styles.actionTitle}>Rate App</Text>
-              <Text style={styles.actionSub}>App ને rating આપો</Text>
+              <Text style={styles.actionTitle}>{strings.rateApp || 'Rate App'}</Text>
+              <Text style={styles.actionSub}>{strings.reviewHelpMessage || 'Your review helps more farmers'}</Text>
             </View>
           </TouchableOpacity>
 
@@ -217,15 +194,15 @@ const HelpCenter = () => {
               <Text style={styles.actionEmoji}>📢</Text>
             </View>
             <View>
-              <Text style={styles.actionTitle}>Share App</Text>
-              <Text style={styles.actionSub}>મિત્રોને જણાવો</Text>
+              <Text style={styles.actionTitle}>{strings.shareApp || 'Share App'}</Text>
+              <Text style={styles.actionSub}>{strings.shareStoreReview || strings.shareApp || 'Share with friends'}</Text>
             </View>
           </TouchableOpacity>
         </View>
 
         <View style={styles.footer}>
-          <Text style={styles.footerText}>SmartKhedut — ખેડૂત માટે, ખેડૂત સાથે 🌱</Text>
-          <Text style={styles.version}>Version 2.4.1 • Made with ❤️ in Gujarat</Text>
+          <Text style={styles.footerText}>{strings.footer_text || 'SmartKhedut — for farmers, with farmers 🌱'}</Text>
+          <Text style={styles.version}>{strings.version_text || 'Version 2.4.1 • Made with ❤️ in Gujarat'}</Text>
         </View>
       </ScrollView>
     </View>

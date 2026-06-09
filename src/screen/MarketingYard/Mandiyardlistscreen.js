@@ -5,7 +5,6 @@ import {
   RefreshControl, Animated,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-// the `api` directory contains the mandi-related helpers, not `apis`
 import {
   GUJARAT_APMC_YARDS,
   ALL_GUJARAT_MARKETS,
@@ -95,7 +94,6 @@ const MandiYardListScreen = ({ navigation, route }) => {
         })}
       >
         <View style={[styles.cardAccent, { backgroundColor: accentColor }]} />
-
         <View style={styles.cardBody}>
           <View style={styles.cardTop}>
             <View style={[styles.iconWrap, { backgroundColor: accentColor + '18' }]}>
@@ -112,7 +110,7 @@ const MandiYardListScreen = ({ navigation, route }) => {
 
           <Animated.View style={{ opacity: fadeAnim }}>
             {live ? (
-              <View style={styles.liveRow}>
+                <View style={styles.liveRow}>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.pillScroll}>
                   {live.cropNames.map((c, i) => (
                     <View key={i} style={[styles.pill, { borderColor: accentColor + '60', backgroundColor: accentColor + '10' }]}>
@@ -230,7 +228,6 @@ const MandiYardListScreen = ({ navigation, route }) => {
         </View>
       </LinearGradient>
 
-      {/* ── District filter chips */}
       <View style={styles.filterBar}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterRow}>
           {districts.map((d, i) => {

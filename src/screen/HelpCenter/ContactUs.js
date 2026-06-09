@@ -64,7 +64,6 @@ const ContactUs = () => {
         >
           <View style={styles.bubble1} />
           <View style={styles.bubble2} />
-
           <View style={styles.badgeRow}>
             <View style={styles.badge}>
               <View style={styles.badgeDot} />
@@ -80,7 +79,6 @@ const ContactUs = () => {
                 {strings.supportMessage}
               </Text>
             </View>
-           
           </View>
         </LinearGradient>
 
@@ -193,7 +191,6 @@ const styles = StyleSheet.create({
   root:          { flex: 1, backgroundColor: '#F4F7EE' },
   scrollContent: { flexGrow: 1 },
 
-  // Back button
   backButton: {
     position: 'absolute',
     top: Platform.OS === 'ios' ? verticalScale(58) : verticalScale(16),
