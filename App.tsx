@@ -4,6 +4,7 @@ import {
 } from 'react-native-safe-area-context';
 import StackNavigation from './src/navigation/StackNavigation';
 import { LanguageProvider } from './src/context/LanguageContext';
+import Toast from 'react-native-toast-message';
 
 function App() {
   const isDarkMode = useColorScheme() === 'dark';
@@ -13,6 +14,7 @@ function App() {
       <LanguageProvider>
         <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
         <StackNavigation />
+        <Toast />
       </LanguageProvider>
     </SafeAreaProvider>
   );
